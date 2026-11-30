@@ -1,0 +1,20 @@
+@"
+# Secrets
+.env
+.env.*
+application-local.properties
+
+# Backend
+backend/target/
+.idea/
+*.iml
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+"@ | Set-Content .gitignore
