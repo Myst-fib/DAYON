@@ -72,4 +72,11 @@ public class RegistrationService {
         }
         return RegistrationResponse.from(r);
     }
+    @Transactional(readOnly = true)
+    public RegistrationResponse lookup(String ticketCode) {
+        String code = ticketCode.trim().toUpperCase();
+        Registration r = registrations.findByTicketCode(code)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
+        return RegistrationResponse.from(r);
+    }
 }

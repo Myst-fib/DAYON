@@ -1,7 +1,7 @@
 package com.example.dayon.backend.controller;
 
 import java.util.UUID;
-
+import org.springframework.web.bind.annotation.GetMapping;  
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,5 +31,9 @@ public class PublicRegistrationController {
     public RegistrationResponse register(@PathVariable UUID eventId,
                                          @Valid @RequestBody RegistrationRequest request) {
         return registrationService.register(eventId, request);
+    }
+    @GetMapping("/tickets/{ticketCode}")
+    public RegistrationResponse lookup(@PathVariable String ticketCode) {
+        return registrationService.lookup(ticketCode);
     }
 }
