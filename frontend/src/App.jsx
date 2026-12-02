@@ -3,6 +3,12 @@ import EventListPage from "./pages/EventListPage";
 import EventDetailsPage from "./pages/EventDetailsPage";
 import TicketPage from "./pages/TicketPage";
 import FindTicketPage from "./pages/FindTicketPage";
+import StaffLoginPage from "./pages/StaffLoginPage";
+import StaffEventsPage from "./pages/StaffEventsPage";
+import CheckInPage from "./pages/CheckInPage";
+import AttendeesPage from "./pages/AttendeesPage";
+import RequireStaff from "./components/RequireStaff";
+import StaffLayout from "./components/StaffLayout";
 import SplitLayout from "./components/SplitLayout";
 
 function NotFound() {
@@ -20,6 +26,16 @@ export default function App() {
       <Route path="/events/:id" element={<EventDetailsPage />} />
       <Route path="/ticket/:code" element={<TicketPage />} />
       <Route path="/find-ticket" element={<FindTicketPage />} />
+
+      <Route path="/staff/login" element={<StaffLoginPage />} />
+      <Route path="/staff" element={<RequireStaff />}>
+        <Route element={<StaffLayout />}>
+          <Route index element={<StaffEventsPage />} />
+          <Route path="events/:eventId/check-in" element={<CheckInPage />} />
+          <Route path="events/:eventId/attendees" element={<AttendeesPage />} />
+        </Route>
+      </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -117,6 +117,57 @@ a { color: inherit; text-decoration: none; }
 .ticket-code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; }
 .ticket-note { padding: 1.5rem; color: var(--muted); }
 
+/* Staff */
+.btn-sm { min-height: 40px; padding: 0 1rem; font-size: 0.9rem; }
+.btn-secondary { background: #fff; color: var(--teal-700); border: 1.5px solid var(--teal-600); }
+.btn-secondary:hover { background: var(--teal-50); }
+.btn-ghost-light { background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.75); }
+.btn-ghost-light:hover { background: rgba(255, 255, 255, 0.14); }
+.pill-teal { background: var(--teal-50); color: var(--teal-700); }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.04em; }
+
+.staff-bar { background: var(--teal-600); color: #fff; }
+.staff-bar-inner { max-width: 1040px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.staff-logo { display: block; height: 30px; width: auto; }
+.staff-user { display: flex; align-items: center; gap: 0.9rem; font-size: 0.9rem; }
+
+.staff-main { max-width: 1040px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.staff-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+.staff-sub { color: var(--muted); margin-top: 0.25rem; }
+.staff-head { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.staff-grid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.event-counts { margin-top: 0.75rem; color: var(--muted); }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+
+.counter { margin-top: 0.35rem; font-size: 1.1rem; color: var(--muted); }
+.counter strong { color: var(--ink); font-size: 1.35rem; }
+.checkin { max-width: 600px; }
+.checkin-card { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.input-code { min-height: 56px; font-size: 1.25rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.input-code::placeholder { text-transform: none; letter-spacing: 0.04em; }
+
+.result { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem 1.5rem; border-radius: 14px; border: 2px solid; margin-top: 1.25rem; }
+.result svg { flex: none; }
+.result-title { font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+.result-name { font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem; }
+.result-detail { margin-top: 0.2rem; }
+.result-success { background: #dcfce7; border-color: #4ade80; color: #14532d; }
+.result-warning { background: #fef3c7; border-color: #fbbf24; color: #78350f; }
+.result-danger { background: #fee2e2; border-color: #f87171; color: #7f1d1d; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.25rem; }
+.stat-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+.stat-label { color: var(--muted); font-size: 0.875rem; }
+.toolbar { margin-bottom: 1rem; }
+.search { max-width: 420px; }
+
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 0.95rem; }
+.table th { text-align: left; font-size: 0.8rem; font-weight: 700; color: var(--muted); padding: 0.75rem 1rem; background: var(--teal-50); border-bottom: 1px solid var(--border); }
+.table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.cell-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
 /* Phones and small tablets: panel stacks above the content */
 @media (max-width: 899px) {
   .split { grid-template-columns: 1fr; }
