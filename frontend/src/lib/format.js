@@ -26,3 +26,19 @@ export function formatTimeRange(startIso, endIso) {
   const end = day(startIso) === day(endIso) ? time(endIso) : formatDateTime(endIso);
   return `${formatDateTime(startIso)} to ${end}`;
 }
+const TZ = "Asia/Manila";
+
+export function monthDay(iso) {
+  const d = new Date(iso);
+  return {
+    month: d.toLocaleDateString("en-PH", { month: "short", timeZone: TZ }),
+    day: d.toLocaleDateString("en-PH", { day: "numeric", timeZone: TZ }),
+  };
+}
+
+export function formatWeekdayTimes(startIso, endIso) {
+  const time = (iso) =>
+    new Date(iso).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+  const weekday = new Date(startIso).toLocaleDateString("en-PH", { weekday: "short", timeZone: TZ });
+  return `${weekday}, ${time(startIso)} to ${time(endIso)}`;
+}
