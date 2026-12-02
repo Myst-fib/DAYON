@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
-import { getTicket } from "../api/events";
 import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import SplitLayout from "../components/SplitLayout";
 import Steps from "../components/Steps";
@@ -19,19 +17,11 @@ function headline(status, name) {
 
 export default function TicketPage() {
   const { code } = useParams();
-  const [ticket, setTicket] = useState(null);
-  const [error, setError] = useState(null);
+  const { state } = useLocation();
+  const ticket = state?.ticket;
 
-  useEffect(() => {
-    getTicket(code).then(setTicket).catch((e) => setError(e.message));
-  }, [code]);
-
-  if (error || !ticket) {
-    return (
-      <SplitLayout panel={<PanelLink to="/find-ticket">Try another code</PanelLink>} centered>
-        {error ? <p className="alert">{error}</p> : <p className="notice">Loading ticket...</p>}
-      </SplitLayout>
-    );
+  if (!ticket) {
+    return <Navigate to={`/find-ticket?code=${encodeURIComponent(code)}`} replace />;
   }
 
   const firstName = ticket.fullName.split(" ")[0];
@@ -74,7 +64,7 @@ export default function TicketPage() {
         {active ? (
           <div className="ticket-qr">
             <div className="qr-frame">
-              <QRCodeSVG value={ticket.qrToken} size={180} fgColor="#0b2b2a" bgColor="#ffffff" level="M" />
+              <QRCodeSVG value={ticket.ticketCode} size={180} fgColor="#0b2b2a" bgColor="#ffffff" level="M" />
             </div>
             <p className="ticket-code">{ticket.ticketCode}</p>
           </div>

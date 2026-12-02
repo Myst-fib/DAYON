@@ -1,0 +1,4 @@
+spring.datasource.url=jdbc:postgresql://<POOLER_HOST>:5432/postgres?sslmode=require
+spring.datasource.username=postgres.<PROJECT_REF>
+spring.datasource.password=<YOUR_DB_PASSWORD>
+logging.level.org.hibernate.orm.connections.pooling=WARN

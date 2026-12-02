@@ -16,6 +16,12 @@ public class StaffUser {
     @Column(nullable = false, unique = true, length = 50)
     private String username;
 
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 

@@ -43,9 +43,17 @@ export default function EventDetailsPage() {
   return (
     <SplitLayout panel={panel} centered>
       {event.ended ? (
-        <p className="card form-card">This event has ended.</p>
+        <div className="card form-card">
+          <h2>Registration closed</h2>
+          <p className="form-sub">This event has ended.</p>
+          <button className="btn btn-primary btn-block" disabled>Ended</button>
+        </div>
       ) : event.full ? (
-        <p className="card form-card">This event is full.</p>
+        <div className="card form-card">
+          <h2>Reserve your spot</h2>
+          <p className="form-sub">This event is full.</p>
+          <button className="btn btn-primary btn-block" disabled>Full</button>
+        </div>
       ) : (
         <RegistrationForm eventId={event.id} />
       )}

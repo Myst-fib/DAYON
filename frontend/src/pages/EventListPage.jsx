@@ -6,6 +6,7 @@ import Availability from "../components/Availability";
 import SplitLayout from "../components/SplitLayout";
 import Steps from "../components/Steps";
 import PanelLink from "../components/PanelLink";
+import { formatTimeRange } from "../lib/format";
 
 const panel = (
   <>
@@ -44,7 +45,7 @@ export default function EventListPage() {
         <ul className="event-list">
           {events.map((e) => (
             <li key={e.id} className="event-card">
-              <p className="event-date">{formatDateTime(e.startAt)}</p>
+                <p className="event-date">{formatTimeRange(e.startAt, e.endAt)}</p>
               <h3>{e.title}</h3>
               <p className="event-venue">{e.venue}</p>
               <div className="card-foot">

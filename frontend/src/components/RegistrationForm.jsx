@@ -28,7 +28,7 @@ export default function RegistrationForm({ eventId }) {
     setFormError(null);
     try {
       const ticket = await registerForEvent(eventId, form);
-      navigate(`/ticket/${ticket.ticketCode}`);
+      navigate(`/ticket/${ticket.ticketCode}`, { state: { ticket } });
     } catch (err) {
       const fields = err.fieldErrors ?? {};
       setFieldErrors(fields);

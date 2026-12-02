@@ -73,9 +73,11 @@ public class RegistrationService {
         return RegistrationResponse.from(r);
     }
     @Transactional(readOnly = true)
-    public RegistrationResponse lookup(String ticketCode) {
+    public RegistrationResponse lookup(String ticketCode, String email) {
         String code = ticketCode.trim().toUpperCase();
+        String mail = email.trim().toLowerCase();
         Registration r = registrations.findByTicketCode(code)
+                .filter(reg -> reg.getEmail().equals(mail))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
         return RegistrationResponse.from(r);
     }
