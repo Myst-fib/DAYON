@@ -27,4 +27,7 @@ public class TokenGenerator {
         random.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
+    public String sessionToken() {
+        return qrToken();
+    }
 }
