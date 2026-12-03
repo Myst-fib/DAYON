@@ -12,9 +12,9 @@ const panel = (
   <>
     <div>
       <h1>Get your ticket. <span className="accent">Skip the line</span> at the door.</h1>
-      <p className="panel-lead">Event registration for Cebu's developer community.</p>
+      <p className="panel-lead hide-sm">Event registration for Cebu's developer community.</p>
     </div>
-    <Steps items={["Pick an event and register", "Save your QR ticket", "Show it at the door"]} />
+    <Steps className="hide-sm" items={["Pick an event and register", "Save your QR ticket", "Show it at the door"]} />
     <div className="panel-foot">
       <PanelLink to="/find-ticket" variant="accent" icon="ticket">Find my ticket</PanelLink>
     </div>

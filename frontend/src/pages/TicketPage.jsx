@@ -37,7 +37,7 @@ export default function TicketPage() {
         )}
       </div>
       {ticket.status === "CONFIRMED" && (
-        <Steps items={[
+        <Steps className="hide-sm" items={[
           "Screenshot or bookmark this ticket",
           "Arrive and open it on your phone",
           "Let staff scan the QR code",

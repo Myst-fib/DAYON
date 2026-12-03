@@ -40,7 +40,7 @@ export default function StaffLoginPage() {
     <div>
       <PanelLink to="/">All events</PanelLink>
       <h1>Staff <span className="accent">sign in</span></h1>
-      <p className="panel-lead">Check people in at the door and see who registered.</p>
+      <p className="panel-lead hide-sm">Check people in at the door and see who registered.</p>
     </div>
   );
 

@@ -6,7 +6,7 @@ import Availability from "../components/Availability";
 import RegistrationForm from "../components/RegistrationForm";
 import SplitLayout from "../components/SplitLayout";
 import PanelLink from "../components/PanelLink";
-
+import Icon from "../components/Icon";
 export default function EventDetailsPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
@@ -32,9 +32,18 @@ export default function EventDetailsPage() {
         {event.description && <p className="panel-lead">{event.description}</p>}
       </div>
       <dl className="facts">
-        <div><dt>When</dt><dd>{formatTimeRange(event.startAt, event.endAt)}</dd></div>
-        <div><dt>Where</dt><dd>{event.venue}</dd></div>
-        <div><dt>Capacity</dt><dd>{event.capacity} attendees</dd></div>
+        <div>
+          <dt><span className="fact-icon"><Icon name="calendar" size={18} /></span><span className="fact-label">When</span></dt>
+          <dd>{formatTimeRange(event.startAt, event.endAt)}</dd>
+        </div>
+        <div>
+          <dt><span className="fact-icon"><Icon name="pin" size={18} /></span><span className="fact-label">Where</span></dt>
+          <dd>{event.venue}</dd>
+        </div>
+        <div>
+          <dt><span className="fact-icon"><Icon name="users" size={18} /></span><span className="fact-label">Capacity</span></dt>
+          <dd>{event.capacity} attendees</dd>
+        </div>
       </dl>
       <div className="panel-foot"><Availability event={event} /></div>
     </>
