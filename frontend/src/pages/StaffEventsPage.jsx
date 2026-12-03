@@ -1,19 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getStaffEvents } from "../api/staff";
+import { getSession } from "../lib/auth";
 import { formatTimeRange, formatWeekdayTimes, monthDay } from "../lib/format";
 import Icon from "../components/Icon";
 
 const STATUS_LABEL = { PUBLISHED: "Published", DRAFT: "Draft", CLOSED: "Closed" };
-const pillLabel = (e) => (e.registered >= e.capacity ? "Full" : STATUS_LABEL[e.status]);
+const pillLabel = (e) => (e.status === "PUBLISHED" && e.registered >= e.capacity ? "Full" : STATUS_LABEL[e.status]);
 
-function NextEvent({ event: e, live }) {
+function NextEvent({ event: e, live, canEdit }) {
   const pct = Math.min(100, Math.round((e.registered / e.capacity) * 100));
   return (
     <article className="next-card">
       <div className="next-top">
         <span className="badge badge-soft">{live ? "Happening now" : "Up next"}</span>
-        <span className="badge badge-light">{pillLabel(e)}</span>
+        <div className="next-top-right">
+          {canEdit && (
+            <Link to={`/staff/events/${e.id}/edit`} className="btn btn-sm btn-outline-light">
+              <Icon name="edit" size={16} />Edit
+            </Link>
+          )}
+          <span className="badge badge-light">{pillLabel(e)}</span>
+        </div>
       </div>
 
       <h2 className="next-title">{e.title}</h2>
@@ -42,7 +50,7 @@ function NextEvent({ event: e, live }) {
   );
 }
 
-function EventRow({ event: e, past }) {
+function EventRow({ event: e, past, canEdit }) {
   const { month, day } = monthDay(e.startAt);
   return (
     <li className={`row-card${past ? " is-past" : ""}`}>
@@ -68,6 +76,11 @@ function EventRow({ event: e, past }) {
             <Icon name="user-check" size={18} />Check in
           </Link>
         )}
+        {canEdit && (
+          <Link to={`/staff/events/${e.id}/edit`} className="btn btn-sm btn-secondary">
+            <Icon name="edit" size={18} />Edit
+          </Link>
+        )}
       </div>
     </li>
   );
@@ -76,6 +89,7 @@ function EventRow({ event: e, past }) {
 export default function StaffEventsPage() {
   const [events, setEvents] = useState(null);
   const [error, setError] = useState(null);
+  const canEdit = getSession()?.role === "ORGANIZER";
 
   useEffect(() => {
     getStaffEvents().then(setEvents).catch((e) => setError(e.message));
@@ -92,17 +106,26 @@ export default function StaffEventsPage() {
 
   return (
     <section>
-      <h1 className="staff-title">Events</h1>
-      <p className="staff-sub">Choose an event to check people in or see the attendee list.</p>
+      <div className="staff-top">
+        <div>
+          <h1 className="staff-title">Events</h1>
+          <p className="staff-sub">Choose an event to check people in or see the attendee list.</p>
+        </div>
+        {canEdit && (
+          <Link to="/staff/events/new" className="btn btn-sm btn-primary">
+            <Icon name="plus" size={18} />New event
+          </Link>
+        )}
+      </div>
 
       {events.length === 0 && <p className="notice">No events yet.</p>}
-      {next && <NextEvent event={next} live={live} />}
+      {next && <NextEvent event={next} live={live} canEdit={canEdit} />}
 
       {later.length > 0 && (
         <>
           <h2 className="group-label">Later</h2>
           <ul className="row-list">
-            {later.map((e) => <EventRow key={e.id} event={e} />)}
+            {later.map((e) => <EventRow key={e.id} event={e} canEdit={canEdit} />)}
           </ul>
         </>
       )}
@@ -111,7 +134,7 @@ export default function StaffEventsPage() {
         <>
           <h2 className="group-label">Past</h2>
           <ul className="row-list">
-            {past.map((e) => <EventRow key={e.id} event={e} past />)}
+            {past.map((e) => <EventRow key={e.id} event={e} past canEdit={canEdit} />)}
           </ul>
         </>
       )}

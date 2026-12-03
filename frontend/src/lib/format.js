@@ -42,3 +42,14 @@ export function formatWeekdayTimes(startIso, endIso) {
   const weekday = new Date(startIso).toLocaleDateString("en-PH", { weekday: "short", timeZone: TZ });
   return `${weekday}, ${time(startIso)} to ${time(endIso)}`;
 }
+export function manilaToIso(date, time) {
+  return new Date(`${date}T${time}:00+08:00`).toISOString();
+}
+
+export function isoToManilaParts(iso) {
+  const d = new Date(iso);
+  return {
+    date: d.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }),
+    time: d.toLocaleTimeString("en-GB", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hour12: false }),
+  };
+}

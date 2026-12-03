@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.dayon.backend.exception.FieldValidationException;
+
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -22,6 +24,15 @@ public class ApiExceptionHandler {
                 "error", "Validation failed",
                 "fieldErrors", fields));
     }
+
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<Map<String, Object>> handleFields(FieldValidationException ex) {
+        return ResponseEntity.badRequest().body(Map.of(
+                "status", 400,
+                "error", "Validation failed",
+                "fieldErrors", ex.getFieldErrors()));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handleStatus(ResponseStatusException ex) {
         return ResponseEntity.status(ex.getStatusCode()).body(Map.of(

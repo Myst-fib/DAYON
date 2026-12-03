@@ -8,3 +8,6 @@ export const getAttendees = (eventId, search = "") =>
   api(`/api/staff/events/${eventId}/registrations${search ? `?search=${encodeURIComponent(search)}` : ""}`);
 export const checkIn = (eventId, ticketCode) =>
   api(`/api/staff/events/${eventId}/check-in`, { method: "POST", body: { ticketCode } });
+export const getStaffEvent = (id) => api(`/api/staff/events/${id}`);
+export const createEvent = (data) => api("/api/staff/events", { method: "POST", body: data });
+export const updateEvent = (id, data) => api(`/api/staff/events/${id}`, { method: "PUT", body: data });

@@ -25,7 +25,7 @@ export async function api(path, { method = "GET", body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
+    throw new ApiError(data?.message || (res.status === 403 ? "You don't have permission to do that." : data?.error) || `Request failed (${res.status})`,);
   }
 
   const data = await res.json().catch(() => null);

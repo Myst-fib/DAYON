@@ -10,6 +10,7 @@ import AttendeesPage from "./pages/AttendeesPage";
 import RequireStaff from "./components/RequireStaff";
 import StaffLayout from "./components/StaffLayout";
 import SplitLayout from "./components/SplitLayout";
+import EventFormPage from "./pages/EventFormPage";
 
 function NotFound() {
   return (
@@ -33,6 +34,8 @@ export default function App() {
           <Route index element={<StaffEventsPage />} />
           <Route path="events/:eventId/check-in" element={<CheckInPage />} />
           <Route path="events/:eventId/attendees" element={<AttendeesPage />} />
+          <Route path="events/new" element={<EventFormPage />} />
+          <Route path="events/:eventId/edit" element={<EventFormPage />} />
         </Route>
       </Route>
 
