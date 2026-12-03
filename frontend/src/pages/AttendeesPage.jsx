@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getAttendees, promoteNext } from "../api/staff";
+import { cancelRegistration, getAttendees, promoteNext } from "../api/staff";
 import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import Icon from "../components/Icon";
 
@@ -12,6 +12,8 @@ export default function AttendeesPage() {
   const [reload, setReload] = useState(0);
   const [notice, setNotice] = useState(null);
   const [promoting, setPromoting] = useState(false);
+  const [confirmingId, setConfirmingId] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -32,6 +34,23 @@ export default function AttendeesPage() {
       setNotice({ type: "error", text: err.message });
     } finally {
       setPromoting(false);
+    }
+  }
+
+  async function handleCancel(row) {
+    if (cancellingId) return;
+    setCancellingId(row.id);
+    setNotice(null);
+    try {
+      await cancelRegistration(row.id);
+      setNotice({ type: "success", text: `${row.fullName}'s registration was cancelled.` });
+      setConfirmingId(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+      setConfirmingId(null);
+    } finally {
+      setCancellingId(null);
     }
   }
 
@@ -103,25 +122,44 @@ export default function AttendeesPage() {
             <thead>
               <tr>
                 <th>Name</th><th>Email</th><th>Mobile</th><th>Ticket code</th>
-                <th>Registered at</th><th>Status</th>
+                <th>Registered at</th><th>Status</th><th>Action</th>
               </tr>
             </thead>
             <tbody>
-              {data.rows.map((r) => (
-                <tr key={r.id}>
-                  <td><strong>{r.fullName}</strong></td>
-                  <td>{r.email}</td>
-                  <td>{r.mobile}</td>
-                  <td className="mono">{r.ticketCode}</td>
-                  <td>{formatDateTime(r.registeredAt)}</td>
-                  <td>
-                    <span className={`pill ${statusClass(r.status)}`}>
-                      {STATUS_LABELS[r.status]}{r.waitlistPosition ? ` #${r.waitlistPosition}` : ""}
-                    </span>
-                    {r.checkedInAt && <p className="cell-note">{formatDateTime(r.checkedInAt)}</p>}
-                  </td>
-                </tr>
-              ))}
+              {data.rows.map((r) => {
+                const cancellable = r.status === "CONFIRMED" || r.status === "WAITLISTED";
+                return (
+                  <tr key={r.id}>
+                    <td><strong>{r.fullName}</strong></td>
+                    <td>{r.email}</td>
+                    <td>{r.mobile}</td>
+                    <td className="mono">{r.ticketCode}</td>
+                    <td>{formatDateTime(r.registeredAt)}</td>
+                    <td>
+                      <span className={`pill ${statusClass(r.status)}`}>
+                        {STATUS_LABELS[r.status]}{r.waitlistPosition ? ` #${r.waitlistPosition}` : ""}
+                      </span>
+                      {r.checkedInAt && <p className="cell-note">{formatDateTime(r.checkedInAt)}</p>}
+                    </td>
+                    <td className="col-actions">
+                      {!cancellable ? (
+                        <span className="muted">-</span>
+                      ) : confirmingId === r.id ? (
+                        <span className="row-confirm">
+                          Cancel?
+                          <button type="button" className="btn btn-sm btn-danger" disabled={cancellingId === r.id}
+                                  onClick={() => handleCancel(r)}>Yes</button>
+                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingId(null)}>No</button>
+                        </span>
+                      ) : (
+                        <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingId(r.id)}>
+                          Cancel
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

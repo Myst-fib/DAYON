@@ -1,5 +1,7 @@
-import { Navigate, useLocation, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
+import { cancelTicket, lookupTicket } from "../api/events";
 import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import SplitLayout from "../components/SplitLayout";
 import Steps from "../components/Steps";
@@ -19,8 +21,21 @@ function headline(ticket, name) {
 export default function TicketPage() {
   const { code } = useParams();
   const { state } = useLocation();
-  const ticket = state?.ticket;
+  const navigate = useNavigate();
 
+  const initial = state?.ticket;
+  const [fresh, setFresh] = useState(null);
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState(null);
+
+  // Re-check the ticket when the page opens, so it never shows an out-of-date status
+  useEffect(() => {
+    if (!initial) return;
+    lookupTicket(initial.ticketCode, initial.email).then(setFresh).catch(() => {});
+  }, [initial]);
+
+  const ticket = fresh ?? initial;
   if (!ticket) {
     return <Navigate to={`/find-ticket?code=${encodeURIComponent(code)}`} replace />;
   }
@@ -28,6 +43,24 @@ export default function TicketPage() {
   const firstName = ticket.fullName.split(" ")[0];
   const active = ticket.status === "CONFIRMED" || ticket.status === "CHECKED_IN";
   const waitlisted = ticket.status === "WAITLISTED";
+  const canCancel = ticket.status === "CONFIRMED" || waitlisted;
+
+  async function handleCancel() {
+    if (cancelling) return;
+    setCancelling(true);
+    setCancelError(null);
+    try {
+      const updated = await cancelTicket(ticket.ticketCode, ticket.email);
+      setFresh(updated);
+      setConfirming(false);
+      // Replace the saved page state too, so a refresh cannot bring back the old ticket
+      navigate(`/ticket/${updated.ticketCode}`, { replace: true, state: { ticket: updated } });
+    } catch (err) {
+      setCancelError(err.message);
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   const panel = (
     <>
@@ -86,6 +119,32 @@ export default function TicketPage() {
           <p className="ticket-note">This ticket can't be used for entry.</p>
         )}
       </article>
+
+      {canCancel && (
+        <div className="cancel-box">
+          {!confirming ? (
+            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirming(true)}>
+              {waitlisted ? "Leave the waitlist" : "Cancel registration"}
+            </button>
+          ) : (
+            <div role="alertdialog" aria-labelledby="cancel-title">
+              <p id="cancel-title">
+                <strong>{waitlisted ? "Leave the waitlist?" : "Cancel this registration?"}</strong>{" "}
+                {waitlisted ? "You'll lose your place in line." : "Your spot is given up and this ticket stops working."}
+              </p>
+              {cancelError && <p className="alert" role="alert">{cancelError}</p>}
+              <div className="cancel-actions">
+                <button type="button" className="btn btn-sm btn-danger" onClick={handleCancel} disabled={cancelling}>
+                  {cancelling ? "Cancelling..." : "Yes, cancel it"}
+                </button>
+                <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirming(false)}>
+                  Keep my ticket
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </SplitLayout>
   );
 }

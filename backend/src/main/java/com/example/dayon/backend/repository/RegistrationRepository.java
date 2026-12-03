@@ -36,4 +36,8 @@ public interface RegistrationRepository extends JpaRepository<Registration, UUID
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Registration r where r.ticketCode = :code")
     Optional<Registration> findByTicketCodeForUpdate(@Param("code") String code);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Registration r where r.id = :id")
+    Optional<Registration> findByIdForUpdate(@Param("id") UUID id);
 }

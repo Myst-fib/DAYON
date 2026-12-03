@@ -13,3 +13,5 @@ export const createEvent = (data) => api("/api/staff/events", { method: "POST", 
 export const updateEvent = (id, data) => api(`/api/staff/events/${id}`, { method: "PUT", body: data });
 export const promoteNext = (eventId) =>
   api(`/api/staff/events/${eventId}/waitlist/promote`, { method: "POST" });
+export const cancelRegistration = (registrationId) =>
+  api(`/api/staff/registrations/${registrationId}/cancel`, { method: "POST" });
