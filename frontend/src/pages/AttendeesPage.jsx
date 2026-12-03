@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getAttendees } from "../api/staff";
 import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
+import Icon from "../components/Icon";
 
 export default function AttendeesPage() {
   const { eventId } = useParams();
@@ -42,8 +43,11 @@ export default function AttendeesPage() {
       <div className="toolbar">
         <div className="search">
           <label className="label" htmlFor="search">Search by name or ticket code</label>
-          <input id="search" className="input" value={search} onChange={(e) => setSearch(e.target.value)}
-                 autoComplete="off" />
+          <div className="search-box">
+            <Icon name="search" size={18} />
+            <input id="search" type="search" className="input" value={search}
+                   onChange={(e) => setSearch(e.target.value)} placeholder="Name or ticket code" autoComplete="off" />
+        </div>
         </div>
       </div>
 

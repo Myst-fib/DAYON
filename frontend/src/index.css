@@ -262,3 +262,6 @@ a { color: inherit; text-decoration: none; }
   .staff-bar-inner { padding: 0.6rem 1rem; }
   .staff-user { font-size: 0.8rem; gap: 0.6rem; }
 }
+.search-box { position: relative; }
+.search-box svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search-box .input { padding-left: 2.6rem; }
