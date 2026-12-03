@@ -8,7 +8,7 @@ function cleanMobile(value) {
   return digits.slice(0, 11);
 }
 
-export default function RegistrationForm({ eventId }) {
+export default function RegistrationForm({ eventId, waitlist = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: "", email: "", mobile: "" });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -27,7 +27,7 @@ export default function RegistrationForm({ eventId }) {
     setFieldErrors({});
     setFormError(null);
     try {
-      const ticket = await registerForEvent(eventId, form);
+      const ticket = await registerForEvent(eventId, { ...form, joinWaitlist: waitlist });
       navigate(`/ticket/${ticket.ticketCode}`, { state: { ticket } });
     } catch (err) {
       const fields = err.fieldErrors ?? {};
@@ -58,8 +58,12 @@ export default function RegistrationForm({ eventId }) {
 
   return (
     <form className="card form-card" onSubmit={handleSubmit} noValidate>
-      <h2>Reserve your spot</h2>
-      <p className="form-sub">You'll get a QR ticket right after you register.</p>
+      <h2>{waitlist ? "Join the waitlist" : "Reserve your spot"}</h2>
+      <p className="form-sub">
+        {waitlist
+          ? "This event is full. Join the waitlist and we'll confirm your spot if one opens."
+          : "You'll get a QR ticket right after you register."}
+      </p>
       {formError && <p className="alert" role="alert">{formError}</p>}
       {field("fullName", "Full name", { autoComplete: "name" })}
       {field("email", "Email", { type: "email", autoComplete: "email" })}
@@ -72,7 +76,7 @@ export default function RegistrationForm({ eventId }) {
         hint: "11 digits, starting with 09",
       })}
       <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
-        {submitting ? "Registering..." : "Register"}
+        {submitting ? (waitlist ? "Joining..." : "Registering...") : (waitlist ? "Join the waitlist" : "Register")}
       </button>
     </form>
   );

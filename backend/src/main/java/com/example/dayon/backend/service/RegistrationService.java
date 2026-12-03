@@ -50,8 +50,11 @@ public class RegistrationService {
         }
 
         long taken = registrations.countByEventIdAndStatusIn(eventId, EventService.HOLDS_A_SEAT);
-        if (taken >= event.getCapacity()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This event is full");
+        boolean full = taken >= event.getCapacity();
+        boolean wantsWaitlist = Boolean.TRUE.equals(req.joinWaitlist());
+        if (full && !wantsWaitlist) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This event is full. You can join the waitlist instead.");
         }
 
         Registration r = new Registration();
@@ -61,7 +64,7 @@ public class RegistrationService {
         r.setMobile(req.mobile());
         r.setTicketCode(tokens.ticketCode());
         r.setQrToken(tokens.qrToken());
-        r.setStatus(RegistrationStatus.CONFIRMED);
+        r.setStatus(full ? RegistrationStatus.WAITLISTED : RegistrationStatus.CONFIRMED);
 
         try {
             registrations.saveAndFlush(r);
@@ -70,8 +73,9 @@ public class RegistrationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This email is already registered for this event");
         }
-        return RegistrationResponse.from(r);
+        return RegistrationResponse.from(r, positionOf(r));
     }
+
     @Transactional(readOnly = true)
     public RegistrationResponse lookup(String ticketCode, String email) {
         String code = ticketCode.trim().toUpperCase();
@@ -79,6 +83,16 @@ public class RegistrationService {
         Registration r = registrations.findByTicketCode(code)
                 .filter(reg -> reg.getEmail().equals(mail))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
-        return RegistrationResponse.from(r);
+        return RegistrationResponse.from(r, positionOf(r));
+    }
+
+    /** 1 for the first person on the waitlist, 2 for the next, and so on. Null if not waitlisted. */
+    private Integer positionOf(Registration r) {
+        if (r.getStatus() != RegistrationStatus.WAITLISTED) {
+            return null;
+        }
+        long ahead = registrations.countByEventIdAndStatusAndRegisteredAtBefore(
+                r.getEvent().getId(), RegistrationStatus.WAITLISTED, r.getRegisteredAt());
+        return (int) ahead + 1;
     }
 }

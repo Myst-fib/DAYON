@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getAttendees } from "../api/staff";
+import { getAttendees, promoteNext } from "../api/staff";
 import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import Icon from "../components/Icon";
 
@@ -9,16 +9,36 @@ export default function AttendeesPage() {
   const [search, setSearch] = useState("");
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [reload, setReload] = useState(0);
+  const [notice, setNotice] = useState(null);
+  const [promoting, setPromoting] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       getAttendees(eventId, search.trim()).then(setData).catch((e) => setError(e.message));
     }, 250);
     return () => clearTimeout(timer);
-  }, [eventId, search]);
+  }, [eventId, search, reload]);
+
+  async function handlePromote() {
+    if (promoting) return;
+    setPromoting(true);
+    setNotice(null);
+    try {
+      const p = await promoteNext(eventId);
+      setNotice({ type: "success", text: `${p.fullName} is now confirmed. Ticket ${p.ticketCode} works at the door.` });
+      setReload((n) => n + 1);
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setPromoting(false);
+    }
+  }
 
   if (error) return <p className="alert">{error}</p>;
   if (!data) return <p className="notice">Loading attendees...</p>;
+
+  const full = data.registered >= data.capacity;
 
   return (
     <section>
@@ -38,7 +58,31 @@ export default function AttendeesPage() {
           <p className="stat-value">{data.checkedIn} / {data.registered}</p>
           <p className="stat-label">Checked in / registered</p>
         </div>
+        <div className="stat">
+          <p className="stat-value">{data.waitlisted}</p>
+          <p className="stat-label">On the waitlist</p>
+        </div>
       </div>
+
+      {data.waitlisted > 0 && (
+        <div className="promote">
+          <div>
+            <strong>{data.waitlisted} on the waitlist</strong>
+            <p className="muted">
+              {full
+                ? "No free spot yet. Raise the capacity or cancel a registration to promote someone."
+                : "A spot is open. Promote the first person in line."}
+            </p>
+          </div>
+          <button type="button" className="btn btn-primary btn-sm" disabled={full || promoting} onClick={handlePromote}>
+            <Icon name="user-check" size={18} />{promoting ? "Promoting..." : "Promote next"}
+          </button>
+        </div>
+      )}
+
+      {notice && (
+        <p className={notice.type === "success" ? "alert-success" : "alert"} role="status">{notice.text}</p>
+      )}
 
       <div className="toolbar">
         <div className="search">
@@ -47,7 +91,7 @@ export default function AttendeesPage() {
             <Icon name="search" size={18} />
             <input id="search" type="search" className="input" value={search}
                    onChange={(e) => setSearch(e.target.value)} placeholder="Name or ticket code" autoComplete="off" />
-        </div>
+          </div>
         </div>
       </div>
 
@@ -71,7 +115,9 @@ export default function AttendeesPage() {
                   <td className="mono">{r.ticketCode}</td>
                   <td>{formatDateTime(r.registeredAt)}</td>
                   <td>
-                    <span className={`pill ${statusClass(r.status)}`}>{STATUS_LABELS[r.status]}</span>
+                    <span className={`pill ${statusClass(r.status)}`}>
+                      {STATUS_LABELS[r.status]}{r.waitlistPosition ? ` #${r.waitlistPosition}` : ""}
+                    </span>
                     {r.checkedInAt && <p className="cell-note">{formatDateTime(r.checkedInAt)}</p>}
                   </td>
                 </tr>

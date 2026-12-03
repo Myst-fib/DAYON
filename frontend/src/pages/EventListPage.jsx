@@ -50,8 +50,10 @@ export default function EventListPage() {
               <p className="event-venue">{e.venue}</p>
               <div className="card-foot">
                 <Availability event={e} />
-                {e.full || e.ended ? (
+                {e.ended ? (
                   <Link to={`/events/${e.id}`} className="text-link">View details</Link>
+                ) : e.full ? (
+                  <Link to={`/events/${e.id}`} className="btn btn-sm btn-secondary">Join waitlist</Link>
                 ) : (
                   <Link to={`/events/${e.id}`} className="btn btn-primary">Register</Link>
                 )}

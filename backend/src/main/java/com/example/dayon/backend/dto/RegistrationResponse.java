@@ -10,6 +10,7 @@ public record RegistrationResponse(
         String ticketCode,
         String qrToken,
         String status,
+        Integer waitlistPosition,
         String fullName,
         String email,
         String mobile,
@@ -20,9 +21,9 @@ public record RegistrationResponse(
         Instant startAt,
         Instant endAt) {
 
-    public static RegistrationResponse from(Registration r) {
+    public static RegistrationResponse from(Registration r, Integer waitlistPosition) {
         return new RegistrationResponse(
-                r.getId(), r.getTicketCode(), r.getQrToken(), r.getStatus().name(),
+                r.getId(), r.getTicketCode(), r.getQrToken(), r.getStatus().name(), waitlistPosition,
                 r.getFullName(), r.getEmail(), r.getMobile(), r.getRegisteredAt(),
                 r.getEvent().getId(), r.getEvent().getTitle(), r.getEvent().getVenue(),
                 r.getEvent().getStartAt(), r.getEvent().getEndAt());

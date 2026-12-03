@@ -58,11 +58,14 @@ export default function EventDetailsPage() {
           <button className="btn btn-primary btn-block" disabled>Ended</button>
         </div>
       ) : event.full ? (
-        <div className="card form-card">
-          <h2>Reserve your spot</h2>
-          <p className="form-sub">This event is full.</p>
-          <button className="btn btn-primary btn-block" disabled>Full</button>
-        </div>
+        <>
+          <div className="card form-card">
+            <h2>Reserve your spot</h2>
+            <p className="form-sub">This event is full.</p>
+            <button className="btn btn-primary btn-block" disabled>Full</button>
+          </div>
+          <RegistrationForm eventId={event.id} waitlist />
+        </>
       ) : (
         <RegistrationForm eventId={event.id} />
       )}

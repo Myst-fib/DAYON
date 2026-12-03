@@ -9,4 +9,5 @@ public record AttendeeListResponse(
         int capacity,
         long registered,
         long checkedIn,
+        long waitlisted,
         List<AttendeeRow> rows) { }

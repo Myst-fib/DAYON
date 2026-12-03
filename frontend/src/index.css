@@ -223,6 +223,10 @@ textarea.input { min-height: 110px; padding: 0.75rem 0.9rem; resize: vertical; l
 select.input { appearance: auto; }
 .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .form-actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+.form-card + .form-card { margin-top: 1.25rem; }
+.alert-success { background: #dcfce7; color: #14532d; padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 500; }
+.promote { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--mango-50); border: 1px solid #f1d9a6; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.promote .muted { margin-top: 0.15rem; }
 @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
 /* Phones and small tablets: panel stacks above the content */
 @media (max-width: 899px) {

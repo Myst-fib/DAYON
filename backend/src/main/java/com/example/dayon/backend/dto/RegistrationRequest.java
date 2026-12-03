@@ -2,9 +2,9 @@ package com.example.dayon.backend.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.NotNull;
 
 public record RegistrationRequest(
         @NotBlank(message = "Full name is required")
@@ -18,5 +18,7 @@ public record RegistrationRequest(
 
         @NotNull(message = "Enter an 11-digit mobile number starting with 09")
         @Pattern(regexp = "^09[0-9]{9}$", message = "Enter an 11-digit mobile number starting with 09")
-        String mobile) {
+        String mobile,
+
+        Boolean joinWaitlist) {
 }

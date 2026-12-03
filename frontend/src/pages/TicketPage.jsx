@@ -5,11 +5,12 @@ import SplitLayout from "../components/SplitLayout";
 import Steps from "../components/Steps";
 import PanelLink from "../components/PanelLink";
 
-function headline(status, name) {
+function headline(ticket, name) {
   const who = <span className="accent">{name}</span>;
-  switch (status) {
+  switch (ticket.status) {
     case "CHECKED_IN": return <>You're checked in, {who}.</>;
-    case "WAITLISTED": return <>You're on the waitlist, {who}.</>;
+    case "WAITLISTED":
+      return <>You are <span className="accent">#{ticket.waitlistPosition}</span> on the waitlist.</>;
     case "CANCELLED": return "This registration was cancelled.";
     default: return <>You're registered, {who}.</>;
   }
@@ -26,14 +27,20 @@ export default function TicketPage() {
 
   const firstName = ticket.fullName.split(" ")[0];
   const active = ticket.status === "CONFIRMED" || ticket.status === "CHECKED_IN";
+  const waitlisted = ticket.status === "WAITLISTED";
 
   const panel = (
     <>
       <div>
         <PanelLink to="/">All events</PanelLink>
-        <h1>{headline(ticket.status, firstName)}</h1>
+        <h1>{headline(ticket, firstName)}</h1>
         {ticket.status === "CONFIRMED" && (
           <p className="panel-lead">Keep this page handy. Your QR code is your entry pass.</p>
+        )}
+        {waitlisted && (
+          <p className="panel-lead">
+            We'll confirm your spot if one opens. This ticket won't work at the door until then.
+          </p>
         )}
       </div>
       {ticket.status === "CONFIRMED" && (
@@ -67,6 +74,13 @@ export default function TicketPage() {
               <QRCodeSVG value={ticket.ticketCode} size={180} fgColor="#0b2b2a" bgColor="#ffffff" level="M" />
             </div>
             <p className="ticket-code">{ticket.ticketCode}</p>
+          </div>
+        ) : waitlisted ? (
+          <div className="ticket-qr">
+            <p className="ticket-code">{ticket.ticketCode}</p>
+            <p className="ticket-note">
+              On the waitlist, not confirmed. Come back with your ticket code and email to check your position.
+            </p>
           </div>
         ) : (
           <p className="ticket-note">This ticket can't be used for entry.</p>
