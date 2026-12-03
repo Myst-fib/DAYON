@@ -18,6 +18,8 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
 
     List<Event> findByStatusOrderByStartAtAsc(EventStatus status);
 
+    Optional<Event> findFirstByTitle(String title);
+
     // Locks the event row until the transaction ends (prevents overbooking)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Event e where e.id = :id")
