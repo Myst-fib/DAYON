@@ -20,3 +20,5 @@ export const exportAttendees = (eventId, title) => {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return download(`/api/staff/events/${eventId}/export.csv`, `dayon-${slug}-attendees.csv`);
 };
+export const undoCheckIn = (registrationId) =>
+  api(`/api/staff/registrations/${registrationId}/undo-check-in`, { method: "POST" });

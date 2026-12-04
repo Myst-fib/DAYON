@@ -14,11 +14,17 @@ public record AttendeeRow(
         String status,
         Integer waitlistPosition,
         Instant registeredAt,
-        Instant checkedInAt) {
+        Instant checkedInAt,
+        Instant undoneAt,
+        String undoneBy) {
 
     public static AttendeeRow from(Registration r, Integer waitlistPosition) {
+        return from(r, waitlistPosition, null);
+    }
+
+    public static AttendeeRow from(Registration r, Integer waitlistPosition, String undoneBy) {
         return new AttendeeRow(r.getId(), r.getFullName(), r.getEmail(), r.getMobile(),
                 r.getTicketCode(), r.getStatus().name(), waitlistPosition,
-                r.getRegisteredAt(), r.getCheckedInAt());
+                r.getRegisteredAt(), r.getCheckedInAt(), r.getCheckInUndoneAt(), undoneBy);
     }
 }

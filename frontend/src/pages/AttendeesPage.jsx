@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { cancelRegistration, exportAttendees, getAttendees, promoteNext } from "../api/staff";
-import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
+import { cancelRegistration, exportAttendees, getAttendees, promoteNext, undoCheckIn } from "../api/staff";import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import Icon from "../components/Icon";
 
 export default function AttendeesPage() {
@@ -65,6 +64,25 @@ export default function AttendeesPage() {
       setNotice({ type: "error", text: err.message });
     } finally {
       setExporting(false);
+    }
+  }
+    const [confirmingUndoId, setConfirmingUndoId] = useState(null);
+  const [undoingId, setUndoingId] = useState(null);
+
+  async function handleUndo(row) {
+    if (undoingId) return;
+    setUndoingId(row.id);
+    setNotice(null);
+    try {
+      await undoCheckIn(row.id);
+      setNotice({ type: "success", text: `${row.fullName}'s check-in was undone. The ticket can be checked in again.` });
+      setConfirmingUndoId(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+      setConfirmingUndoId(null);
+    } finally {
+      setUndoingId(null);
     }
   }
   if (error) return <p className="alert">{error}</p>;
@@ -156,9 +174,25 @@ export default function AttendeesPage() {
                         {STATUS_LABELS[r.status]}{r.waitlistPosition ? ` #${r.waitlistPosition}` : ""}
                       </span>
                       {r.checkedInAt && <p className="cell-note">{formatDateTime(r.checkedInAt)}</p>}
+                      {r.undoneAt && (
+                        <p className="cell-note">Check-in undone by {r.undoneBy ?? "staff"}, {formatDateTime(r.undoneAt)}</p>
+                      )}
                     </td>
                     <td className="col-actions">
-                      {!cancellable ? (
+                      {r.status === "CHECKED_IN" ? (
+                        confirmingUndoId === r.id ? (
+                          <span className="row-confirm">
+                            Undo?
+                            <button type="button" className="btn btn-sm btn-danger" disabled={undoingId === r.id}
+                                    onClick={() => handleUndo(r)}>Yes</button>
+                            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingUndoId(null)}>No</button>
+                          </span>
+                        ) : (
+                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingUndoId(r.id)}>
+                            Undo check-in
+                          </button>
+                        )
+                      ) : !cancellable ? (
                         <span className="muted">-</span>
                       ) : confirmingId === r.id ? (
                         <span className="row-confirm">
