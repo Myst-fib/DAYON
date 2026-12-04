@@ -69,7 +69,7 @@ export default function CheckInPage() {
           spellCheck={false}
           autoFocus
         />
-        <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+        <button className="btn btn-dark btn-block" type="submit" disabled={busy}>
           {busy ? "Checking..." : "Check in"}
         </button>
       </form>

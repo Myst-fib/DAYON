@@ -94,7 +94,9 @@ export default function AttendeesPage() {
     <section>
       <div className="staff-head">
         <Link to="/staff" className="btn btn-sm btn-secondary">All events</Link>
-        <Link to={`/staff/events/${eventId}/check-in`} className="btn btn-sm btn-primary">Check in</Link>
+                <Link to={`/staff/events/${eventId}/check-in`} className="btn btn-sm btn-secondary">
+          <Icon name="user-check" size={18} />Check in
+        </Link>
         <button type="button" className="btn btn-sm btn-secondary" onClick={handleExport} disabled={exporting}>
           <Icon name="download" size={18} />{exporting ? "Exporting..." : "Export CSV"}
         </button>

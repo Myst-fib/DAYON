@@ -253,7 +253,25 @@ select.input { appearance: auto; }
 .dash-note { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted); line-height: 1.3; }
 .dash-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .dash-foot { color: var(--muted); font-size: 0.85rem; margin-top: 1rem; }
+/* Fixed staff header */
+.staff-bar { position: sticky; top: 0; z-index: 100; }
 
+/* Neutral dark button for the check-in action */
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { background: #153f3d; }
+.btn-dark:disabled { opacity: 0.65; cursor: wait; }
+
+/* Landing page: staff link beside the heading */
+.content-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.content-head .content-title { margin-bottom: 0; }
+
+/* Stop staff cards from overflowing on phones */
+.next-card, .row-card, .dash-card { min-width: 0; }
+.next-top, .next-top-right { flex-wrap: wrap; }
+.badge { white-space: nowrap; }
+.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.next-title, .row-title h3, .dash-head h2 { overflow-wrap: anywhere; }
+.row-body, .dash-head > div { min-width: 0; }
 @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
 /* Phones and small tablets: panel stacks above the content */
 @media (max-width: 899px) {
@@ -301,6 +319,10 @@ select.input { appearance: auto; }
   .staff-title { font-size: 1.5rem; }
   .staff-bar-inner { padding: 0.6rem 1rem; }
   .staff-user { font-size: 0.8rem; gap: 0.6rem; }
+  .next-card { padding: 1.1rem; }
+  .tile { padding: 0.7rem 0.75rem; }
+  .tile dt { font-size: 0.8rem; }
+  .tile dd { font-size: 1.4rem; }
 }
 .search-box { position: relative; }
 .search-box svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }

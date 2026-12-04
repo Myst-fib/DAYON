@@ -7,7 +7,8 @@ import SplitLayout from "../components/SplitLayout";
 import Steps from "../components/Steps";
 import PanelLink from "../components/PanelLink";
 import { formatTimeRange } from "../lib/format";
-
+import { getSession } from "../lib/auth";
+import Icon from "../components/Icon";
 const panel = (
   <>
     <div>
@@ -32,11 +33,17 @@ export default function EventListPage() {
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
-
+  const signedIn = Boolean(getSession());
   return (
     <SplitLayout panel={panel}>
       <div className="content-inner">
-        <h2 className="content-title">Upcoming events</h2>
+                <div className="content-head">
+          <h2 className="content-title">Upcoming events</h2>
+          <Link to={signedIn ? "/staff" : "/staff/login"} className="btn btn-sm btn-secondary">
+            <Icon name={signedIn ? "users" : "lock"} size={18} />
+            {signedIn ? "Staff dashboard" : "Staff sign in"}
+          </Link>
+        </div>
         {loading && <p className="notice">Loading events...</p>}
         {error && <p className="alert">{error}</p>}
         {!loading && !error && events.length === 0 && (
