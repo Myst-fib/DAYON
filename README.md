@@ -4,7 +4,7 @@ Dayon lets people register for an event, get a ticket with a QR code, and be che
 
 - **Live app:** https://dayon-theta.vercel.app
 - **Live API:** https://dayon-api.onrender.com
-- **Built by:** [Your full name], started December 2026 for the CubeTech Web Development Assessment
+- **Built by:** Patrick James A. Cantero, started December 2026 for the CubeTech Web Development Assessment
 
 > **First visit may be slow.** The API runs on a free Render instance that sleeps after about 15 minutes without traffic. The first request after a pause can take 50 seconds or more. Please open the live app once and wait for the events to appear before testing.
 
