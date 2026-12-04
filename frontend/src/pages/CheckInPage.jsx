@@ -13,11 +13,13 @@ export default function CheckInPage() {
   const [busy, setBusy] = useState(false);
   const inputRef = useRef(null);
 
-  const refresh = useCallback(
-    () => getAttendees(eventId).then(setSummary).catch((e) => setLoadError(e.message)),
-    [eventId]
-  );
-  useEffect(() => { refresh(); }, [refresh]);
+  const refresh = useCallback(() => getAttendees(eventId).then(setSummary), [eventId]);
+
+  useEffect(() => {
+    refresh().catch((e) => setLoadError(e.message));
+    const timer = setInterval(() => refresh().catch(() => {}), 10000);
+    return () => clearInterval(timer);
+  }, [refresh]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -28,7 +30,7 @@ export default function CheckInPage() {
     try {
       setResult(await checkIn(eventId, value));
       setCode("");
-      refresh();
+      refresh().catch(() => {});
     } catch (err) {
       setResult(null);
       setError(err.message);

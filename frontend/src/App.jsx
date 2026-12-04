@@ -11,6 +11,7 @@ import RequireStaff from "./components/RequireStaff";
 import StaffLayout from "./components/StaffLayout";
 import SplitLayout from "./components/SplitLayout";
 import EventFormPage from "./pages/EventFormPage";
+import StaffDashboardPage from "./pages/StaffDashboardPage";
 
 function NotFound() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="events/:eventId/attendees" element={<AttendeesPage />} />
           <Route path="events/new" element={<EventFormPage />} />
           <Route path="events/:eventId/edit" element={<EventFormPage />} />
+          <Route path="dashboard" element={<StaffDashboardPage />} />
         </Route>
       </Route>
 

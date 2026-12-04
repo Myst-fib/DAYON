@@ -235,6 +235,25 @@ select.input { appearance: auto; }
 .cancel-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .row-confirm { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
 .col-actions { white-space: nowrap; }
+.staff-nav { display: flex; gap: 0.25rem; }
+.staff-nav a { color: #fff; opacity: 0.85; font-weight: 600; padding: 0.45rem 0.8rem; border-radius: 8px; }
+.staff-nav a:hover { background: rgba(255, 255, 255, 0.12); opacity: 1; }
+.staff-nav a.active { background: rgba(255, 255, 255, 0.2); opacity: 1; }
+
+.dash-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 1.1rem; }
+.dash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; }
+.dash-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.dash-head h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
+.dash-meta { color: var(--muted); margin-top: 0.2rem; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+.dash-stat { background: var(--teal-50); border-radius: 14px; padding: 0.85rem 1rem; }
+.dash-stat dt { color: var(--muted); font-size: 0.85rem; }
+.dash-stat dd { margin: 0.1rem 0 0; font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+.dash-stat.is-muted dd { color: var(--muted); }
+.dash-note { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted); line-height: 1.3; }
+.dash-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.dash-foot { color: var(--muted); font-size: 0.85rem; margin-top: 1rem; }
+
 @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
 /* Phones and small tablets: panel stacks above the content */
 @media (max-width: 899px) {
@@ -242,6 +261,7 @@ select.input { appearance: auto; }
   .panel { position: static; height: auto; padding: 1.5rem 1.25rem 2rem; gap: 1.5rem; }
   .content { padding: 1.5rem 1.25rem 3rem; }
   .card { padding: 1.5rem; }
+  .staff-nav { order: 3; width: 100%; }
 }
 /* ===== Phones and small tablets (keep this block LAST in the file) ===== */
 .fact-icon { display: none; }

@@ -1,4 +1,4 @@
-import { api } from "./client";
+import { api, download } from "./client";
 
 export const login = (username, password) =>
   api("/api/auth/login", { method: "POST", body: { username, password } });
@@ -15,3 +15,8 @@ export const promoteNext = (eventId) =>
   api(`/api/staff/events/${eventId}/waitlist/promote`, { method: "POST" });
 export const cancelRegistration = (registrationId) =>
   api(`/api/staff/registrations/${registrationId}/cancel`, { method: "POST" });
+export const getDashboard = () => api("/api/staff/dashboard");
+export const exportAttendees = (eventId, title) => {
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return download(`/api/staff/events/${eventId}/export.csv`, `dayon-${slug}-attendees.csv`);
+};

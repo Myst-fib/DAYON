@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { cancelRegistration, getAttendees, promoteNext } from "../api/staff";
+import { cancelRegistration, exportAttendees, getAttendees, promoteNext } from "../api/staff";
 import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import Icon from "../components/Icon";
 
@@ -53,7 +53,20 @@ export default function AttendeesPage() {
       setCancellingId(null);
     }
   }
+  const [exporting, setExporting] = useState(false);
 
+  async function handleExport() {
+    if (exporting) return;
+    setExporting(true);
+    setNotice(null);
+    try {
+      await exportAttendees(eventId, data.title);
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setExporting(false);
+    }
+  }
   if (error) return <p className="alert">{error}</p>;
   if (!data) return <p className="notice">Loading attendees...</p>;
 
@@ -64,6 +77,9 @@ export default function AttendeesPage() {
       <div className="staff-head">
         <Link to="/staff" className="btn btn-sm btn-secondary">All events</Link>
         <Link to={`/staff/events/${eventId}/check-in`} className="btn btn-sm btn-primary">Check in</Link>
+        <button type="button" className="btn btn-sm btn-secondary" onClick={handleExport} disabled={exporting}>
+          <Icon name="download" size={18} />{exporting ? "Exporting..." : "Export CSV"}
+        </button>
       </div>
 
       <h1 className="staff-title">{data.title}</h1>

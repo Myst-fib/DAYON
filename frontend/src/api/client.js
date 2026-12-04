@@ -43,3 +43,28 @@ export async function api(path, { method = "GET", body } = {}) {
   }
   return data;
 }
+export async function download(path, filename) {
+  const session = getSession();
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, {
+      headers: session ? { Authorization: `Bearer ${session.token}` } : {},
+    });
+  } catch {
+    throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
+  }
+  if (res.status === 401) {
+    clearSession();
+    window.location.assign("/staff/login");
+  }
+  if (!res.ok) throw new ApiError(res.status, `Download failed (${res.status})`);
+
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

@@ -40,4 +40,6 @@ public interface RegistrationRepository extends JpaRepository<Registration, UUID
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Registration r where r.id = :id")
     Optional<Registration> findByIdForUpdate(@Param("id") UUID id);
+    @Query("select r.event.id, r.status, count(r) from Registration r group by r.event.id, r.status")
+    List<Object[]> countByEventAndStatus();
 }
