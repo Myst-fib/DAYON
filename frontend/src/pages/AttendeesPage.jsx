@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { cancelRegistration, exportAttendees, getAttendees, promoteNext, undoCheckIn } from "../api/staff";import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
+import { cancelRegistration, exportAttendees, getAttendees, promoteNext, undoCheckIn } from "../api/staff";
+import { getSession } from "../lib/auth";
+import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
 import Icon from "../components/Icon";
 
 export default function AttendeesPage() {
   const { eventId } = useParams();
+  const isOrganizer = getSession()?.role === "ORGANIZER";
+
   const [search, setSearch] = useState("");
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
   const [notice, setNotice] = useState(null);
   const [promoting, setPromoting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [confirmingId, setConfirmingId] = useState(null);
   const [cancellingId, setCancellingId] = useState(null);
+  const [confirmingUndoId, setConfirmingUndoId] = useState(null);
+  const [undoingId, setUndoingId] = useState(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -52,22 +59,6 @@ export default function AttendeesPage() {
       setCancellingId(null);
     }
   }
-  const [exporting, setExporting] = useState(false);
-
-  async function handleExport() {
-    if (exporting) return;
-    setExporting(true);
-    setNotice(null);
-    try {
-      await exportAttendees(eventId, data.title);
-    } catch (err) {
-      setNotice({ type: "error", text: err.message });
-    } finally {
-      setExporting(false);
-    }
-  }
-    const [confirmingUndoId, setConfirmingUndoId] = useState(null);
-  const [undoingId, setUndoingId] = useState(null);
 
   async function handleUndo(row) {
     if (undoingId) return;
@@ -85,6 +76,20 @@ export default function AttendeesPage() {
       setUndoingId(null);
     }
   }
+
+  async function handleExport() {
+    if (exporting) return;
+    setExporting(true);
+    setNotice(null);
+    try {
+      await exportAttendees(eventId, data.title);
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setExporting(false);
+    }
+  }
+
   if (error) return <p className="alert">{error}</p>;
   if (!data) return <p className="notice">Loading attendees...</p>;
 
@@ -94,12 +99,14 @@ export default function AttendeesPage() {
     <section>
       <div className="staff-head">
         <Link to="/staff" className="btn btn-sm btn-secondary">All events</Link>
-                <Link to={`/staff/events/${eventId}/check-in`} className="btn btn-sm btn-secondary">
+        <Link to={`/staff/events/${eventId}/check-in`} className="btn btn-sm btn-secondary">
           <Icon name="user-check" size={18} />Check in
         </Link>
-        <button type="button" className="btn btn-sm btn-secondary" onClick={handleExport} disabled={exporting}>
-          <Icon name="download" size={18} />{exporting ? "Exporting..." : "Export CSV"}
-        </button>
+        {isOrganizer && (
+          <button type="button" className="btn btn-sm btn-secondary" onClick={handleExport} disabled={exporting}>
+            <Icon name="download" size={18} />{exporting ? "Exporting..." : "Export CSV"}
+          </button>
+        )}
       </div>
 
       <h1 className="staff-title">{data.title}</h1>
@@ -124,14 +131,18 @@ export default function AttendeesPage() {
           <div>
             <strong>{data.waitlisted} on the waitlist</strong>
             <p className="muted">
-              {full
-                ? "No free spot yet. Raise the capacity or cancel a registration to promote someone."
-                : "A spot is open. Promote the first person in line."}
+              {!isOrganizer
+                ? "Ask an organizer to promote someone when a spot opens."
+                : full
+                  ? "No free spot yet. Raise the capacity or cancel a registration to promote someone."
+                  : "A spot is open. Promote the first person in line."}
             </p>
           </div>
-          <button type="button" className="btn btn-primary btn-sm" disabled={full || promoting} onClick={handlePromote}>
-            <Icon name="user-check" size={18} />{promoting ? "Promoting..." : "Promote next"}
-          </button>
+          {isOrganizer && (
+            <button type="button" className="btn btn-primary btn-sm" disabled={full || promoting} onClick={handlePromote}>
+              <Icon name="user-check" size={18} />{promoting ? "Promoting..." : "Promote next"}
+            </button>
+          )}
         </div>
       )}
 
@@ -163,7 +174,7 @@ export default function AttendeesPage() {
             </thead>
             <tbody>
               {data.rows.map((r) => {
-                const cancellable = r.status === "CONFIRMED" || r.status === "WAITLISTED";
+                const cancellable = isOrganizer && (r.status === "CONFIRMED" || r.status === "WAITLISTED");
                 return (
                   <tr key={r.id}>
                     <td><strong>{r.fullName}</strong></td>

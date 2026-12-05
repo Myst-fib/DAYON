@@ -19,9 +19,11 @@ import com.example.dayon.backend.security.StaffPrincipal;
 public class CancellationService {
 
     private final RegistrationRepository registrations;
+    private final AuditService audit;
 
-    public CancellationService(RegistrationRepository registrations) {
+    public CancellationService(RegistrationRepository registrations, AuditService audit) {
         this.registrations = registrations;
+        this.audit = audit;
     }
 
     /** An attendee cancels their own registration, proving it with ticket code + email. */
@@ -33,6 +35,8 @@ public class CancellationService {
                 .filter(reg -> reg.getEmail().equals(mail))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
         cancel(r, null);
+        audit.record(null, "REGISTRATION_CANCELLED", "REGISTRATION", r.getId(),
+                "Cancelled own registration of " + r.getFullName() + " for \"" + r.getEvent().getTitle() + "\"");
         return RegistrationResponse.from(r, null);
     }
 
@@ -42,6 +46,8 @@ public class CancellationService {
         Registration r = registrations.findByIdForUpdate(registrationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
         cancel(r, staff.id());
+        audit.record(staff.id(), "REGISTRATION_CANCELLED", "REGISTRATION", r.getId(),
+                "Cancelled the registration of " + r.getFullName() + " for \"" + r.getEvent().getTitle() + "\"");
         return AttendeeRow.from(r, null);
     }
 

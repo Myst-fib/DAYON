@@ -12,6 +12,7 @@ import StaffLayout from "./components/StaffLayout";
 import SplitLayout from "./components/SplitLayout";
 import EventFormPage from "./pages/EventFormPage";
 import StaffDashboardPage from "./pages/StaffDashboardPage";
+import AuditLogPage from "./pages/AuditLogPage";
 
 function NotFound() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="events/new" element={<EventFormPage />} />
           <Route path="events/:eventId/edit" element={<EventFormPage />} />
           <Route path="dashboard" element={<StaffDashboardPage />} />
+          <Route path="audit" element={<AuditLogPage />} />
         </Route>
       </Route>
 

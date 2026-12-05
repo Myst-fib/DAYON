@@ -18,9 +18,11 @@ import com.example.dayon.backend.security.StaffPrincipal;
 public class UndoCheckInService {
 
     private final RegistrationRepository registrations;
+    private final AuditService audit;
 
-    public UndoCheckInService(RegistrationRepository registrations) {
+    public UndoCheckInService(RegistrationRepository registrations, AuditService audit) {
         this.registrations = registrations;
+        this.audit = audit;
     }
 
     @Transactional
@@ -40,6 +42,8 @@ public class UndoCheckInService {
         r.setCheckInUndoneAt(Instant.now());
         r.setCheckInUndoneBy(staff.id());
         registrations.saveAndFlush(r);
+        audit.record(staff.id(), "UNDO_CHECK_IN", "REGISTRATION", r.getId(),
+                "Undid the check-in of " + r.getFullName() + " for \"" + r.getEvent().getTitle() + "\"");
         return AttendeeRow.from(r, null, staff.name());
     }
 }

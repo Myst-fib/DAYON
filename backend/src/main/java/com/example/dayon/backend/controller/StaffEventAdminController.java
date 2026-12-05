@@ -3,6 +3,7 @@ package com.example.dayon.backend.controller;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.dayon.backend.dto.EventAdminRequest;
 import com.example.dayon.backend.dto.StaffEventDetail;
+import com.example.dayon.backend.security.StaffPrincipal;
 import com.example.dayon.backend.service.EventAdminService;
 
 import jakarta.validation.Valid;
@@ -35,12 +37,14 @@ public class StaffEventAdminController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public StaffEventDetail create(@Valid @RequestBody EventAdminRequest request) {
-        return service.create(request);
+    public StaffEventDetail create(@Valid @RequestBody EventAdminRequest request,
+                                   @AuthenticationPrincipal StaffPrincipal staff) {
+        return service.create(request, staff);
     }
 
     @PutMapping("/{id}")
-    public StaffEventDetail update(@PathVariable UUID id, @Valid @RequestBody EventAdminRequest request) {
-        return service.update(id, request);
+    public StaffEventDetail update(@PathVariable UUID id, @Valid @RequestBody EventAdminRequest request,
+                                   @AuthenticationPrincipal StaffPrincipal staff) {
+        return service.update(id, request, staff);
     }
 }

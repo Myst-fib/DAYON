@@ -264,7 +264,20 @@ select.input { appearance: auto; }
 /* Landing page: staff link beside the heading */
 .content-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .content-head .content-title { margin-bottom: 0; }
+.filter-bar { display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.filter-bar .input { min-width: 220px; }
+.nowrap { white-space: nowrap; }
 
+.card-title { font-size: 1.1rem; font-weight: 800; }
+.scan-card { margin-top: 1.25rem; }
+.scan-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.scan-stage { position: relative; }
+.reader { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1; margin: 0.9rem auto 0; border: 0 !important; border-radius: 16px; overflow: hidden; background: #0b2b2a; }
+.reader video { width: 100% !important; height: 100% !important; object-fit: cover; }
+.scan-hint { color: var(--muted); font-size: 0.9rem; margin-top: 0.6rem; text-align: center; }
+.scan-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.75rem; z-index: 5; }
+.scan-overlay .result { margin-top: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+.scan-overlay .alert { margin: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
 /* Stop staff cards from overflowing on phones */
 .next-card, .row-card, .dash-card { min-width: 0; }
 .next-top, .next-top-right { flex-wrap: wrap; }

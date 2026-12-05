@@ -71,7 +71,7 @@ export default function RegistrationForm({ eventId, waitlist = false }) {
         type: "tel",
         inputMode: "numeric",
         maxLength: 11,
-        placeholder: "09xxxxxxxxx",
+        placeholder: "09XXXXXXXXX",
         autoComplete: "tel-national",
         hint: "11 digits, starting with 09",
       })}

@@ -8,6 +8,7 @@ const ROLES = { ORGANIZER: "Organizer", DOOR_STAFF: "Door staff" };
 export default function StaffLayout() {
   const navigate = useNavigate();
   const session = getSession();
+  const isOrganizer = session?.role === "ORGANIZER";
 
   async function handleSignOut() {
     try { await logout(); } catch { /* the session is cleared below either way */ }
@@ -25,6 +26,7 @@ export default function StaffLayout() {
           <nav className="staff-nav" aria-label="Staff">
             <NavLink to="/staff" end>Events</NavLink>
             <NavLink to="/staff/dashboard">Dashboard</NavLink>
+            {isOrganizer && <NavLink to="/staff/audit">Audit log</NavLink>}
           </nav>
           <div className="staff-user">
             <span><strong>{session?.name}</strong> ({ROLES[session?.role] ?? "Staff"})</span>

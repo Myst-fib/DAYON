@@ -1,7 +1,11 @@
 package com.example.dayon.backend.service;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -12,19 +16,31 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.dayon.backend.dto.EventAdminRequest;
 import com.example.dayon.backend.dto.StaffEventDetail;
 import com.example.dayon.backend.entity.Event;
+import com.example.dayon.backend.entity.EventStatus;
 import com.example.dayon.backend.exception.FieldValidationException;
 import com.example.dayon.backend.repository.EventRepository;
 import com.example.dayon.backend.repository.RegistrationRepository;
+import com.example.dayon.backend.security.StaffPrincipal;
 
 @Service
 public class EventAdminService {
 
+    private record Snapshot(String title, String description, String venue,
+                            Instant startAt, Instant endAt, int capacity, EventStatus status) {
+        static Snapshot of(Event e) {
+            return new Snapshot(e.getTitle(), e.getDescription(), e.getVenue(),
+                    e.getStartAt(), e.getEndAt(), e.getCapacity(), e.getStatus());
+        }
+    }
+
     private final EventRepository events;
     private final RegistrationRepository registrations;
+    private final AuditService audit;
 
-    public EventAdminService(EventRepository events, RegistrationRepository registrations) {
+    public EventAdminService(EventRepository events, RegistrationRepository registrations, AuditService audit) {
         this.events = events;
         this.registrations = registrations;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -34,21 +50,40 @@ public class EventAdminService {
     }
 
     @Transactional
-    public StaffEventDetail create(EventAdminRequest req) {
+    public StaffEventDetail create(EventAdminRequest req, StaffPrincipal staff) {
         check(req, 0);
         Event e = new Event();
         apply(e, req);
-        return StaffEventDetail.from(events.saveAndFlush(e), 0);
+        events.saveAndFlush(e);
+        audit.record(staff.id(), "EVENT_CREATED", "EVENT", e.getId(),
+                "Created event \"" + e.getTitle() + "\" (" + e.getStatus() + ", capacity " + e.getCapacity() + ")");
+        return StaffEventDetail.from(e, 0);
     }
 
     @Transactional
-    public StaffEventDetail update(UUID id, EventAdminRequest req) {
+    public StaffEventDetail update(UUID id, EventAdminRequest req, StaffPrincipal staff) {
         // Lock the event so a registration cannot slip in while capacity is being lowered
         Event e = events.findByIdForUpdate(id).orElseThrow(this::notFound);
         long registered = seats(e);
         check(req, registered);
+
+        Snapshot before = Snapshot.of(e);
         apply(e, req);
-        return StaffEventDetail.from(events.saveAndFlush(e), registered);
+        events.saveAndFlush(e);
+        audit.record(staff.id(), "EVENT_EDITED", "EVENT", e.getId(),
+                "Edited event \"" + e.getTitle() + "\": " + describe(before, Snapshot.of(e)));
+        return StaffEventDetail.from(e, registered);
+    }
+
+    private String describe(Snapshot a, Snapshot b) {
+        List<String> changes = new ArrayList<>();
+        if (!Objects.equals(a.title(), b.title())) changes.add("title");
+        if (!Objects.equals(a.description(), b.description())) changes.add("description");
+        if (!Objects.equals(a.venue(), b.venue())) changes.add("venue");
+        if (!a.startAt().equals(b.startAt()) || !a.endAt().equals(b.endAt())) changes.add("date and time");
+        if (a.capacity() != b.capacity()) changes.add("capacity from " + a.capacity() + " to " + b.capacity());
+        if (a.status() != b.status()) changes.add("status from " + a.status() + " to " + b.status());
+        return changes.isEmpty() ? "no field changes" : String.join(", ", changes);
     }
 
     private void check(EventAdminRequest req, long registered) {

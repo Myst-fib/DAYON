@@ -29,10 +29,12 @@ public class CheckInService {
 
     private final EventRepository events;
     private final RegistrationRepository registrations;
+    private final AuditService audit;
 
-    public CheckInService(EventRepository events, RegistrationRepository registrations) {
+    public CheckInService(EventRepository events, RegistrationRepository registrations, AuditService audit) {
         this.events = events;
         this.registrations = registrations;
+        this.audit = audit;
     }
 
     @Transactional
@@ -73,6 +75,8 @@ public class CheckInService {
         r.setCheckedInAt(Instant.now());
         r.setCheckedInBy(staff.id());
         registrations.saveAndFlush(r);
+        audit.record(staff.id(), "CHECK_IN", "REGISTRATION", r.getId(),
+                "Checked in " + r.getFullName() + " for \"" + event.getTitle() + "\"");
         return respond(CheckInResult.CHECKED_IN, "Checked in", r);
     }
 

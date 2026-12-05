@@ -25,7 +25,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.example.dayon.backend.repository.StaffSessionRepository;
 import com.example.dayon.backend.repository.StaffUserRepository;
 import com.example.dayon.backend.security.TokenAuthFilter;
-
+import com.example.dayon.backend.security.RateLimitFilter;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -41,12 +41,18 @@ public class SecurityConfig {
                     new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(new TokenAuthFilter(sessions, staff), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST, "/api/staff/events").hasRole("ORGANIZER")
-                .requestMatchers(HttpMethod.PUT, "/api/staff/events/*").hasRole("ORGANIZER")
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/public/**", "/api/auth/**").permitAll()
+                // Organizer only
+                .requestMatchers(HttpMethod.POST, "/api/staff/events").hasRole("ORGANIZER")
+                .requestMatchers(HttpMethod.PUT, "/api/staff/events/*").hasRole("ORGANIZER")
+                .requestMatchers(HttpMethod.POST, "/api/staff/events/*/waitlist/promote").hasRole("ORGANIZER")
+                .requestMatchers(HttpMethod.POST, "/api/staff/registrations/*/cancel").hasRole("ORGANIZER")
+                .requestMatchers(HttpMethod.GET, "/api/staff/events/*/export.csv").hasRole("ORGANIZER")
+                .requestMatchers("/api/staff/audit-log").hasRole("ORGANIZER")
+                // Any signed-in staff member
                 .requestMatchers("/api/staff/**").hasAnyRole("ORGANIZER", "DOOR_STAFF")
                 .anyRequest().authenticated());
         return http.build();

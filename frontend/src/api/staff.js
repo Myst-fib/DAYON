@@ -22,3 +22,5 @@ export const exportAttendees = (eventId, title) => {
 };
 export const undoCheckIn = (registrationId) =>
   api(`/api/staff/registrations/${registrationId}/undo-check-in`, { method: "POST" });
+export const getAuditLog = (action = "") =>
+  api(`/api/staff/audit-log${action ? `?action=${encodeURIComponent(action)}` : ""}`);
