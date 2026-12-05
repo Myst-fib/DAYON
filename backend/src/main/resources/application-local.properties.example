@@ -2,3 +2,8 @@ spring.datasource.url=jdbc:postgresql://<POOLER_HOST>:5432/postgres?sslmode=requ
 spring.datasource.username=postgres.<PROJECT_REF>
 spring.datasource.password=<YOUR_DB_PASSWORD>
 logging.level.org.hibernate.orm.connections.pooling=WARN
+# Email (Mailtrap sandbox). Set enabled=true and fill in your own values in application-local.properties.
+app.mail.enabled=false
+app.mail.mailtrap.token=<YOUR_MAILTRAP_API_TOKEN>
+app.mail.mailtrap.inbox-id=<YOUR_MAILTRAP_INBOX_ID>
+app.public-url=http://localhost:5173

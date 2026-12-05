@@ -2,6 +2,7 @@ package com.example.dayon.backend.service;
 
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +12,7 @@ import com.example.dayon.backend.dto.AttendeeRow;
 import com.example.dayon.backend.entity.Event;
 import com.example.dayon.backend.entity.Registration;
 import com.example.dayon.backend.entity.RegistrationStatus;
+import com.example.dayon.backend.mail.TicketEmail;
 import com.example.dayon.backend.repository.EventRepository;
 import com.example.dayon.backend.repository.RegistrationRepository;
 import com.example.dayon.backend.security.StaffPrincipal;
@@ -21,11 +23,14 @@ public class WaitlistService {
     private final EventRepository events;
     private final RegistrationRepository registrations;
     private final AuditService audit;
+    private final ApplicationEventPublisher publisher;
 
-    public WaitlistService(EventRepository events, RegistrationRepository registrations, AuditService audit) {
+    public WaitlistService(EventRepository events, RegistrationRepository registrations,
+                           AuditService audit, ApplicationEventPublisher publisher) {
         this.events = events;
         this.registrations = registrations;
         this.audit = audit;
+        this.publisher = publisher;
     }
 
     /** Confirms the first person on the waitlist, if there is a free spot. */
@@ -49,6 +54,7 @@ public class WaitlistService {
         registrations.saveAndFlush(next);
         audit.record(staff.id(), "WAITLIST_PROMOTED", "REGISTRATION", next.getId(),
                 "Promoted " + next.getFullName() + " from the waitlist for \"" + event.getTitle() + "\"");
+        publisher.publishEvent(TicketEmail.of(TicketEmail.Kind.PROMOTED, next, null));
         return AttendeeRow.from(next, null);
     }
 }

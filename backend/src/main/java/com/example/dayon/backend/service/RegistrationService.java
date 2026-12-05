@@ -3,6 +3,7 @@ package com.example.dayon.backend.service;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import com.example.dayon.backend.entity.Event;
 import com.example.dayon.backend.entity.EventStatus;
 import com.example.dayon.backend.entity.Registration;
 import com.example.dayon.backend.entity.RegistrationStatus;
+import com.example.dayon.backend.mail.TicketEmail;
 import com.example.dayon.backend.repository.EventRepository;
 import com.example.dayon.backend.repository.RegistrationRepository;
 
@@ -24,12 +26,14 @@ public class RegistrationService {
     private final EventRepository events;
     private final RegistrationRepository registrations;
     private final TokenGenerator tokens;
+    private final ApplicationEventPublisher publisher;
 
     public RegistrationService(EventRepository events, RegistrationRepository registrations,
-                               TokenGenerator tokens) {
+                               TokenGenerator tokens, ApplicationEventPublisher publisher) {
         this.events = events;
         this.registrations = registrations;
         this.tokens = tokens;
+        this.publisher = publisher;
     }
 
     @Transactional
@@ -73,7 +77,11 @@ public class RegistrationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This email is already registered for this event");
         }
-        return RegistrationResponse.from(r, positionOf(r));
+
+        Integer position = positionOf(r);
+        // Sent in the background after this transaction commits
+        publisher.publishEvent(TicketEmail.of(full ? TicketEmail.Kind.WAITLISTED : TicketEmail.Kind.CONFIRMED, r, position));
+        return RegistrationResponse.from(r, position);
     }
 
     @Transactional(readOnly = true)
