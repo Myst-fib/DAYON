@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { getAuditLog } from "../api/staff";
 import { getSession } from "../lib/auth";
+import Badge from "../components/Badge";
+import Icon from "../components/Icon";
+import PageTitle from "../components/PageTitle";
 
 const ACTIONS = {
-  EVENT_CREATED: "Event created",
-  EVENT_EDITED: "Event edited",
-  REGISTRATION_CANCELLED: "Registration cancelled",
-  WAITLIST_PROMOTED: "Waitlist promotion",
-  CHECK_IN: "Check-in",
-  UNDO_CHECK_IN: "Check-in undone",
+  EVENT_CREATED: { label: "Event created", icon: "plus", tone: "teal" },
+  EVENT_EDITED: { label: "Event edited", icon: "edit", tone: "info" },
+  REGISTRATION_CANCELLED: { label: "Registration cancelled", icon: "x-circle", tone: "danger" },
+  WAITLIST_PROMOTED: { label: "Waitlist promotion", icon: "user-plus", tone: "violet" },
+  CHECK_IN: { label: "Check-in", icon: "check-circle", tone: "success" },
+  UNDO_CHECK_IN: { label: "Check-in undone", icon: "undo", tone: "warning" },
 };
 
 function stamp(iso) {
@@ -36,44 +39,44 @@ export default function AuditLogPage() {
 
   return (
     <section>
-      <h1 className="staff-title">Audit log</h1>
-      <p className="staff-sub">Who did what, and when. Newest first, up to 200 entries.</p>
+      <PageTitle icon="clipboard" title="Audit log" sub="Who did what, and when. Newest first, up to 200 entries." />
 
-      <div className="toolbar filter-bar">
+      <div className="filter-bar">
         <div>
           <label className="label" htmlFor="action">Show</label>
           <select id="action" className="input" value={action} onChange={(e) => setAction(e.target.value)}>
             <option value="">All actions</option>
-            {Object.entries(ACTIONS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
+            {Object.entries(ACTIONS).map(([value, a]) => (
+              <option key={value} value={value}>{a.label}</option>
             ))}
           </select>
         </div>
         <button type="button" className="btn btn-sm btn-secondary" onClick={() => setReload((n) => n + 1)}>
-          Refresh
+          <Icon name="undo" size={18} />Refresh
         </button>
       </div>
 
       {entries.length === 0 ? (
         <p className="notice">Nothing has been logged yet.</p>
       ) : (
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr>
-            </thead>
-            <tbody>
-              {entries.map((e) => (
-                <tr key={e.id}>
-                  <td className="nowrap">{stamp(e.createdAt)}</td>
-                  <td><strong>{e.actor}</strong></td>
-                  <td><span className="pill pill-teal">{ACTIONS[e.action] ?? e.action}</span></td>
-                  <td>{e.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="audit-list">
+          {entries.map((e) => {
+            const a = ACTIONS[e.action] ?? { label: e.action, icon: "clipboard", tone: "neutral" };
+            return (
+              <li key={e.id} className="audit-item">
+                <span className={`icon-chip tone-${a.tone}`}><Icon name={a.icon} size={20} /></span>
+                <div className="audit-main">
+                  <div className="audit-top">
+                    <Badge tone={a.tone} icon={a.icon}>{a.label}</Badge>
+                    <span className="audit-who">{e.actor}</span>
+                  </div>
+                  <p className="audit-desc">{e.description}</p>
+                </div>
+                <time className="audit-when" dateTime={e.createdAt}>{stamp(e.createdAt)}</time>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

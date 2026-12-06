@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { login } from "../api/staff";
 import { getSession, setSession } from "../lib/auth";
-import SplitLayout from "../components/SplitLayout";
+import Icon from "../components/Icon";
 import PanelLink from "../components/PanelLink";
+import SplitLayout from "../components/SplitLayout";
 
 export default function StaffLoginPage() {
   const navigate = useNavigate();
@@ -38,15 +39,15 @@ export default function StaffLoginPage() {
 
   const panel = (
     <div>
-      <PanelLink to="/">All events</PanelLink>
       <h1>Staff <span className="accent">sign in</span></h1>
       <p className="panel-lead hide-sm">Check people in at the door and see who registered.</p>
     </div>
   );
 
   return (
-    <SplitLayout panel={panel} centered>
+    <SplitLayout panel={panel} action={<PanelLink to="/">All events</PanelLink>} centered>
       <form className="card form-card" onSubmit={handleSubmit} noValidate>
+        <span className="icon-chip lg tone-teal" style={{ marginBottom: "1rem" }}><Icon name="lock" size={24} /></span>
         <h2>Sign in</h2>
         <p className="form-sub">Use the account your organizer gave you.</p>
         {formError && <p className="alert" role="alert">{formError}</p>}

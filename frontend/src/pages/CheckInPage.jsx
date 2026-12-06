@@ -1,7 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
 import { checkIn, getAttendees } from "../api/staff";
+import BackLink from "../components/BackLink";
 import CheckInResult from "../components/CheckInResult";
+import Icon from "../components/Icon";
+import PageTitle from "../components/PageTitle";
+import { Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 // Loaded only when staff open this page, so attendees never download the scanner
 const CameraScanner = lazy(() => import("../components/CameraScanner"));
@@ -95,15 +99,18 @@ export default function CheckInPage() {
 
   return (
     <section className="checkin">
-      <div className="staff-head">
-        <Link to="/staff" className="btn btn-sm btn-secondary">All events</Link>
-        <Link to={`/staff/events/${eventId}/attendees`} className="btn btn-sm btn-secondary">Attendee list</Link>
+      <div className="crumbs">
+        <BackLink to="/staff">All events</BackLink>
+        <Link to={`/staff/events/${eventId}/attendees`} className="btn btn-sm btn-secondary">
+          <Icon name="users" size={18} />Attendee list
+        </Link>
       </div>
 
-      <h1 className="staff-title">{summary.title}</h1>
-      <p className="counter" aria-live="polite">
-        <strong>{summary.checkedIn} / {summary.registered}</strong> checked in
-      </p>
+      <PageTitle icon="scan" title={summary.title} sub="Check-in">
+        <p className="counter" aria-live="polite">
+          <strong>{summary.checkedIn} / {summary.registered}</strong> checked in
+        </p>
+      </PageTitle>
 
       <div className="card scan-card">
         <h2 className="card-title">Scan a QR code</h2>
@@ -134,7 +141,7 @@ export default function CheckInPage() {
           autoFocus={!touchDevice}
         />
         <button className="btn btn-dark btn-block" type="submit" disabled={busy}>
-          {busy ? "Checking..." : "Check in"}
+          <Icon name="user-check" size={20} />{busy ? "Checking..." : "Check in"}
         </button>
       </form>
 

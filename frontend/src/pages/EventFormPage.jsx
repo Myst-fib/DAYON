@@ -3,6 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { createEvent, getStaffEvent, updateEvent } from "../api/staff";
 import { getSession } from "../lib/auth";
 import { isoToManilaParts, manilaToIso } from "../lib/format";
+import BackLink from "../components/BackLink";
+import Icon from "../components/Icon";
+import PageTitle from "../components/PageTitle";
 
 const EMPTY = { title: "", description: "", venue: "", date: "", startTime: "", endTime: "", capacity: "", status: "DRAFT" };
 const STATUS_HINT = {
@@ -91,7 +94,7 @@ export default function EventFormPage() {
     }
   }
 
-  const back = <div className="staff-head"><Link to="/staff" className="btn btn-sm btn-secondary">All events</Link></div>;
+  const back = <div className="crumbs"><BackLink to="/staff">All events</BackLink></div>;
 
   if (!isOrganizer) {
     return <section>{back}<p className="alert">Only organizers can create or edit events.</p></section>;
@@ -102,9 +105,10 @@ export default function EventFormPage() {
   return (
     <section className="staff-form">
       {back}
-      <h1 className="staff-title">{editing ? "Edit event" : "New event"}</h1>
+      <PageTitle icon={editing ? "edit" : "plus"} title={editing ? "Edit event" : "New event"}
+                 sub={editing ? "Changes are recorded in the audit log." : "Create a draft, then publish it when it's ready."} />
 
-      <form className="card" onSubmit={handleSubmit} noValidate style={{ marginTop: "1.25rem" }}>
+      <form className="card" onSubmit={handleSubmit} noValidate>
         {formError && <p className="alert" role="alert">{formError}</p>}
 
         <Field id="title" label="Title" error={err("title")}>
@@ -146,7 +150,9 @@ export default function EventFormPage() {
         </Field>
 
         <div className="form-actions">
-          <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving..." : "Save event"}</button>
+          <button className="btn btn-primary" type="submit" disabled={saving}>
+            <Icon name="check-circle" size={20} />{saving ? "Saving..." : "Save event"}
+          </button>
           <Link to="/staff" className="btn btn-secondary">Cancel</Link>
         </div>
       </form>

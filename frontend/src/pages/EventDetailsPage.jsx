@@ -3,10 +3,11 @@ import { useParams } from "react-router-dom";
 import { getEvent } from "../api/events";
 import { formatTimeRange } from "../lib/format";
 import Availability from "../components/Availability";
+import Icon from "../components/Icon";
+import PanelLink from "../components/PanelLink";
 import RegistrationForm from "../components/RegistrationForm";
 import SplitLayout from "../components/SplitLayout";
-import PanelLink from "../components/PanelLink";
-import Icon from "../components/Icon";
+
 export default function EventDetailsPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
@@ -16,9 +17,11 @@ export default function EventDetailsPage() {
     getEvent(id).then(setEvent).catch((e) => setError(e.message));
   }, [id]);
 
+  const back = <PanelLink to="/">All events</PanelLink>;
+
   if (error || !event) {
     return (
-      <SplitLayout panel={<PanelLink to="/">All events</PanelLink>} centered>
+      <SplitLayout action={back} centered>
         {error ? <p className="alert">{error}</p> : <p className="notice">Loading...</p>}
       </SplitLayout>
     );
@@ -27,9 +30,8 @@ export default function EventDetailsPage() {
   const panel = (
     <>
       <div>
-        <PanelLink to="/">All events</PanelLink>
         <h1>{event.title}</h1>
-        {event.description && <p className="panel-lead">{event.description}</p>}
+        {event.description && <p className="panel-lead hide-sm">{event.description}</p>}
       </div>
       <dl className="facts">
         <div>
@@ -50,7 +52,7 @@ export default function EventDetailsPage() {
   );
 
   return (
-    <SplitLayout panel={panel} centered>
+    <SplitLayout panel={panel} action={back} centered>
       {event.ended ? (
         <div className="card form-card">
           <h2>Registration closed</h2>

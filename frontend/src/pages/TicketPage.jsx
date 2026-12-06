@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { cancelTicket, lookupTicket } from "../api/events";
-import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
+import { formatDateTime, STATUS_ICON, STATUS_LABELS, STATUS_TONE } from "../lib/format";
+import Badge from "../components/Badge";
+import ConfirmModal from "../components/ConfirmModal";
+import Icon from "../components/Icon";
+import PanelLink from "../components/PanelLink";
 import SplitLayout from "../components/SplitLayout";
 import Steps from "../components/Steps";
-import PanelLink from "../components/PanelLink";
 
 function headline(ticket, name) {
   const who = <span className="accent">{name}</span>;
@@ -65,7 +68,6 @@ export default function TicketPage() {
   const panel = (
     <>
       <div>
-        <PanelLink to="/">All events</PanelLink>
         <h1>{headline(ticket, firstName)}</h1>
         {ticket.status === "CONFIRMED" && (
           <p className="panel-lead">Keep this page handy. Your QR code is your entry pass.</p>
@@ -87,7 +89,7 @@ export default function TicketPage() {
   );
 
   return (
-    <SplitLayout panel={panel} centered>
+    <SplitLayout panel={panel} action={<PanelLink to="/">All events</PanelLink>} centered>
       <article className="ticket">
         <div className="ticket-head">
           <h2>{ticket.eventTitle}</h2>
@@ -98,7 +100,9 @@ export default function TicketPage() {
             <p className="ticket-name">{ticket.fullName}</p>
             <p className="ticket-email">{ticket.email}</p>
           </div>
-          <span className={`pill ${statusClass(ticket.status)}`}>{STATUS_LABELS[ticket.status]}</span>
+          <Badge tone={STATUS_TONE[ticket.status]} icon={STATUS_ICON[ticket.status]}>
+            {STATUS_LABELS[ticket.status]}
+          </Badge>
         </div>
         <hr className="ticket-divider" />
         {active ? (
@@ -122,29 +126,26 @@ export default function TicketPage() {
 
       {canCancel && (
         <div className="cancel-box">
-          {!confirming ? (
-            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirming(true)}>
-              {waitlisted ? "Leave the waitlist" : "Cancel registration"}
-            </button>
-          ) : (
-            <div role="alertdialog" aria-labelledby="cancel-title">
-              <p id="cancel-title">
-                <strong>{waitlisted ? "Leave the waitlist?" : "Cancel this registration?"}</strong>{" "}
-                {waitlisted ? "You'll lose your place in line." : "Your spot is given up and this ticket stops working."}
-              </p>
-              {cancelError && <p className="alert" role="alert">{cancelError}</p>}
-              <div className="cancel-actions">
-                <button type="button" className="btn btn-sm btn-danger" onClick={handleCancel} disabled={cancelling}>
-                  {cancelling ? "Cancelling..." : "Yes, cancel it"}
-                </button>
-                <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirming(false)}>
-                  Keep my ticket
-                </button>
-              </div>
-            </div>
-          )}
+          <button type="button" className="btn btn-sm btn-danger-outline" onClick={() => setConfirming(true)}>
+            <Icon name="x-circle" size={18} />{waitlisted ? "Leave the waitlist" : "Cancel registration"}
+          </button>
         </div>
       )}
+
+      <ConfirmModal
+        open={confirming}
+        tone="danger"
+        icon="x-circle"
+        title={waitlisted ? "Leave the waitlist?" : "Cancel this registration?"}
+        confirmLabel={waitlisted ? "Yes, leave" : "Yes, cancel it"}
+        cancelLabel="Keep my ticket"
+        busy={cancelling}
+        onConfirm={handleCancel}
+        onCancel={() => { setConfirming(false); setCancelError(null); }}
+      >
+        {waitlisted ? "You'll lose your place in line." : "Your spot is given up and this ticket stops working."}
+        {cancelError && <span className="error-text" role="alert" style={{ display: "block", marginTop: "0.6rem" }}>{cancelError}</span>}
+      </ConfirmModal>
     </SplitLayout>
   );
 }

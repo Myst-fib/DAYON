@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { cancelRegistration, exportAttendees, getAttendees, promoteNext, undoCheckIn } from "../api/staff";
 import { getSession } from "../lib/auth";
-import { formatDateTime, STATUS_LABELS, statusClass } from "../lib/format";
+import { formatDateTime, STATUS_ICON, STATUS_LABELS, STATUS_TONE } from "../lib/format";
+import BackLink from "../components/BackLink";
+import Badge from "../components/Badge";
+import ConfirmModal from "../components/ConfirmModal";
 import Icon from "../components/Icon";
+import PageTitle from "../components/PageTitle";
 
 export default function AttendeesPage() {
   const { eventId } = useParams();
@@ -15,11 +19,8 @@ export default function AttendeesPage() {
   const [reload, setReload] = useState(0);
   const [notice, setNotice] = useState(null);
   const [promoting, setPromoting] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [confirmingId, setConfirmingId] = useState(null);
-  const [cancellingId, setCancellingId] = useState(null);
-  const [confirmingUndoId, setConfirmingUndoId] = useState(null);
-  const [undoingId, setUndoingId] = useState(null);
+  const [modal, setModal] = useState(null); // { type: "cancel" | "undo" | "export", row? }
+  const [working, setWorking] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -43,50 +44,28 @@ export default function AttendeesPage() {
     }
   }
 
-  async function handleCancel(row) {
-    if (cancellingId) return;
-    setCancellingId(row.id);
+  async function runModal() {
+    if (!modal || working) return;
+    setWorking(true);
     setNotice(null);
     try {
-      await cancelRegistration(row.id);
-      setNotice({ type: "success", text: `${row.fullName}'s registration was cancelled.` });
-      setConfirmingId(null);
-      setReload((n) => n + 1);
-    } catch (err) {
-      setNotice({ type: "error", text: err.message });
-      setConfirmingId(null);
-    } finally {
-      setCancellingId(null);
-    }
-  }
-
-  async function handleUndo(row) {
-    if (undoingId) return;
-    setUndoingId(row.id);
-    setNotice(null);
-    try {
-      await undoCheckIn(row.id);
-      setNotice({ type: "success", text: `${row.fullName}'s check-in was undone. The ticket can be checked in again.` });
-      setConfirmingUndoId(null);
-      setReload((n) => n + 1);
-    } catch (err) {
-      setNotice({ type: "error", text: err.message });
-      setConfirmingUndoId(null);
-    } finally {
-      setUndoingId(null);
-    }
-  }
-
-  async function handleExport() {
-    if (exporting) return;
-    setExporting(true);
-    setNotice(null);
-    try {
-      await exportAttendees(eventId, data.title);
+      if (modal.type === "cancel") {
+        await cancelRegistration(modal.row.id);
+        setNotice({ type: "success", text: `${modal.row.fullName}'s registration was cancelled.` });
+        setReload((n) => n + 1);
+      } else if (modal.type === "undo") {
+        await undoCheckIn(modal.row.id);
+        setNotice({ type: "success", text: `${modal.row.fullName}'s check-in was undone. The ticket can be checked in again.` });
+        setReload((n) => n + 1);
+      } else if (modal.type === "export") {
+        await exportAttendees(eventId, data.title);
+        setNotice({ type: "success", text: "The attendee list was downloaded as a CSV file." });
+      }
     } catch (err) {
       setNotice({ type: "error", text: err.message });
     } finally {
-      setExporting(false);
+      setWorking(false);
+      setModal(null);
     }
   }
 
@@ -94,35 +73,55 @@ export default function AttendeesPage() {
   if (!data) return <p className="notice">Loading attendees...</p>;
 
   const full = data.registered >= data.capacity;
+  const name = modal?.row?.fullName;
+  const MODALS = {
+    cancel: {
+      tone: "danger", icon: "x-circle", title: "Cancel this registration?",
+      confirm: "Yes, cancel it", keep: "Keep it",
+      body: <><strong>{name}</strong>'s spot will be freed and their ticket will stop working.</>,
+    },
+    undo: {
+      tone: "warning", icon: "undo", title: "Undo this check-in?",
+      confirm: "Undo check-in", keep: "Keep checked in",
+      body: <><strong>{name}</strong> goes back to Confirmed and can be scanned again. The undo is recorded in the audit log.</>,
+    },
+    export: {
+      tone: "primary", icon: "download", title: "Export the attendee list?",
+      confirm: "Download CSV", keep: "Not now",
+      body: <>The file contains names, email addresses and mobile numbers. Share it carefully.</>,
+    },
+  };
+  const m = modal ? MODALS[modal.type] : null;
 
   return (
     <section>
-      <div className="staff-head">
-        <Link to="/staff" className="btn btn-sm btn-secondary">All events</Link>
+      <div className="crumbs">
+        <BackLink to="/staff">All events</BackLink>
+      </div>
+
+      <PageTitle icon="users" title={data.title} sub="Attendee list">
         <Link to={`/staff/events/${eventId}/check-in`} className="btn btn-sm btn-secondary">
           <Icon name="user-check" size={18} />Check in
         </Link>
         {isOrganizer && (
-          <button type="button" className="btn btn-sm btn-secondary" onClick={handleExport} disabled={exporting}>
-            <Icon name="download" size={18} />{exporting ? "Exporting..." : "Export CSV"}
+          <button type="button" className="btn btn-sm btn-secondary" onClick={() => setModal({ type: "export" })}>
+            <Icon name="download" size={18} />Export CSV
           </button>
         )}
-      </div>
-
-      <h1 className="staff-title">{data.title}</h1>
+      </PageTitle>
 
       <div className="stats">
         <div className="stat">
-          <p className="stat-value">{data.registered} / {data.capacity}</p>
-          <p className="stat-label">Registered / capacity</p>
+          <span className="icon-chip tone-teal"><Icon name="users" size={20} /></span>
+          <div><p className="stat-value">{data.registered} / {data.capacity}</p><p className="stat-label">Registered / capacity</p></div>
         </div>
         <div className="stat">
-          <p className="stat-value">{data.checkedIn} / {data.registered}</p>
-          <p className="stat-label">Checked in / registered</p>
+          <span className="icon-chip tone-info"><Icon name="user-check" size={20} /></span>
+          <div><p className="stat-value">{data.checkedIn} / {data.registered}</p><p className="stat-label">Checked in / registered</p></div>
         </div>
         <div className="stat">
-          <p className="stat-value">{data.waitlisted}</p>
-          <p className="stat-label">On the waitlist</p>
+          <span className="icon-chip tone-warning"><Icon name="clock" size={20} /></span>
+          <div><p className="stat-value">{data.waitlisted}</p><p className="stat-label">On the waitlist</p></div>
         </div>
       </div>
 
@@ -140,7 +139,7 @@ export default function AttendeesPage() {
           </div>
           {isOrganizer && (
             <button type="button" className="btn btn-primary btn-sm" disabled={full || promoting} onClick={handlePromote}>
-              <Icon name="user-check" size={18} />{promoting ? "Promoting..." : "Promote next"}
+              <Icon name="user-plus" size={18} />{promoting ? "Promoting..." : "Promote next"}
             </button>
           )}
         </div>
@@ -177,47 +176,33 @@ export default function AttendeesPage() {
                 const cancellable = isOrganizer && (r.status === "CONFIRMED" || r.status === "WAITLISTED");
                 return (
                   <tr key={r.id}>
-                    <td><strong>{r.fullName}</strong></td>
-                    <td>{r.email}</td>
-                    <td>{r.mobile}</td>
-                    <td className="mono">{r.ticketCode}</td>
-                    <td>{formatDateTime(r.registeredAt)}</td>
-                    <td>
-                      <span className={`pill ${statusClass(r.status)}`}>
-                        {STATUS_LABELS[r.status]}{r.waitlistPosition ? ` #${r.waitlistPosition}` : ""}
-                      </span>
-                      {r.checkedInAt && <p className="cell-note">{formatDateTime(r.checkedInAt)}</p>}
-                      {r.undoneAt && (
-                        <p className="cell-note">Check-in undone by {r.undoneBy ?? "staff"}, {formatDateTime(r.undoneAt)}</p>
-                      )}
+                    <td data-label="Name"><strong>{r.fullName}</strong></td>
+                    <td data-label="Email">{r.email}</td>
+                    <td data-label="Mobile">{r.mobile}</td>
+                    <td data-label="Ticket code" className="mono">{r.ticketCode}</td>
+                    <td data-label="Registered">{formatDateTime(r.registeredAt)}</td>
+                    <td data-label="Status">
+                      <div>
+                        <Badge tone={STATUS_TONE[r.status]} icon={STATUS_ICON[r.status]}>
+                          {STATUS_LABELS[r.status]}{r.waitlistPosition ? ` #${r.waitlistPosition}` : ""}
+                        </Badge>
+                        {r.checkedInAt && <p className="cell-note">{formatDateTime(r.checkedInAt)}</p>}
+                        {r.undoneAt && (
+                          <p className="cell-note">Check-in undone by {r.undoneBy ?? "staff"}, {formatDateTime(r.undoneAt)}</p>
+                        )}
+                      </div>
                     </td>
-                    <td className="col-actions">
+                    <td data-label="Action" className="col-actions">
                       {r.status === "CHECKED_IN" ? (
-                        confirmingUndoId === r.id ? (
-                          <span className="row-confirm">
-                            Undo?
-                            <button type="button" className="btn btn-sm btn-danger" disabled={undoingId === r.id}
-                                    onClick={() => handleUndo(r)}>Yes</button>
-                            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingUndoId(null)}>No</button>
-                          </span>
-                        ) : (
-                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingUndoId(r.id)}>
-                            Undo check-in
-                          </button>
-                        )
-                      ) : !cancellable ? (
-                        <span className="muted">-</span>
-                      ) : confirmingId === r.id ? (
-                        <span className="row-confirm">
-                          Cancel?
-                          <button type="button" className="btn btn-sm btn-danger" disabled={cancellingId === r.id}
-                                  onClick={() => handleCancel(r)}>Yes</button>
-                          <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingId(null)}>No</button>
-                        </span>
-                      ) : (
-                        <button type="button" className="btn btn-sm btn-secondary" onClick={() => setConfirmingId(r.id)}>
-                          Cancel
+                        <button type="button" className="btn btn-sm btn-secondary" onClick={() => setModal({ type: "undo", row: r })}>
+                          <Icon name="undo" size={16} />Undo check-in
                         </button>
+                      ) : cancellable ? (
+                        <button type="button" className="btn btn-sm btn-danger-outline" onClick={() => setModal({ type: "cancel", row: r })}>
+                          <Icon name="x-circle" size={16} />Cancel
+                        </button>
+                      ) : (
+                        <span className="muted">-</span>
                       )}
                     </td>
                   </tr>
@@ -227,6 +212,20 @@ export default function AttendeesPage() {
           </table>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(m)}
+        tone={m?.tone}
+        icon={m?.icon}
+        title={m?.title}
+        confirmLabel={m?.confirm}
+        cancelLabel={m?.keep}
+        busy={working}
+        onConfirm={runModal}
+        onCancel={() => setModal(null)}
+      >
+        {m?.body}
+      </ConfirmModal>
     </section>
   );
 }

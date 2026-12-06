@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { lookupTicket } from "../api/events";
-import SplitLayout from "../components/SplitLayout";
 import PanelLink from "../components/PanelLink";
+import SplitLayout from "../components/SplitLayout";
 
 export default function FindTicketPage() {
   const navigate = useNavigate();
@@ -34,16 +34,15 @@ export default function FindTicketPage() {
 
   const panel = (
     <div>
-      <PanelLink to="/">All events</PanelLink>
-      <h1>Find your ticket</h1>
+      <h1>Find your <span className="accent">ticket</span></h1>
       <p className="panel-lead">
-        Enter your ticket code and the email you registered with. The code looks like DAYON-ABCD1234.
+        Enter your ticket code and the email you registered with. The code looks like DAYON-ABCD123456.
       </p>
     </div>
   );
 
   return (
-    <SplitLayout panel={panel} centered>
+    <SplitLayout panel={panel} action={<PanelLink to="/">All events</PanelLink>} centered>
       <form className="card form-card" onSubmit={handleSubmit} noValidate>
         <h2>Open your ticket</h2>
         <p className="form-sub">Your QR code appears on the next page.</p>
@@ -52,7 +51,7 @@ export default function FindTicketPage() {
         <div className="field">
           <label className="label" htmlFor="ticketCode">Ticket code</label>
           <input id="ticketCode" name="ticketCode" className={`input${fieldErrors.ticketCode ? " invalid" : ""}`}
-                 value={form.ticketCode} onChange={update} placeholder="DAYON-ABCD1234" autoComplete="off" />
+                 value={form.ticketCode} onChange={update} placeholder="DAYON-ABCD123456" autoComplete="off" />
           {fieldErrors.ticketCode && <p className="error-text" role="alert">{fieldErrors.ticketCode}</p>}
         </div>
 
