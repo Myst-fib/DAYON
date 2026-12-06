@@ -6,7 +6,7 @@
 
 Event registration with QR check-in for Cebu's developer community.
 
-[Live app](https://dayon-theta.vercel.app) · [Staff sign-in](https://dayon-theta.vercel.app/staff/login) · [Live API](https://dayon-api.onrender.com)
+[Live app](https://dayon-theta.vercel.app) · [Staff sign-in](https://dayon-theta.vercel.app/staff/login) · [Live API](https://dayon-api.onrender.com/actuator/health)
 
 </div>
 
