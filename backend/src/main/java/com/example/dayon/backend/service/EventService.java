@@ -1,8 +1,10 @@
 package com.example.dayon.backend.service;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -34,7 +36,15 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<EventResponse> listPublished() {
         Instant now = Instant.now();
-        return events.findByStatusOrderByStartAtAsc(EventStatus.PUBLISHED).stream()
+        List<Event> all = events.findByStatusOrderByStartAtAsc(EventStatus.PUBLISHED);
+
+        // Events still open come first, soonest first
+        List<Event> open = all.stream().filter(e -> e.getEndAt().isAfter(now)).toList();
+        // Ended events go to the bottom, most recent first
+        List<Event> ended = all.stream().filter(e -> !e.getEndAt().isAfter(now))
+                .sorted(Comparator.comparing(Event::getStartAt).reversed()).toList();
+
+        return Stream.concat(open.stream(), ended.stream())
                 .map(e -> EventResponse.from(e, seatsTaken(e), now))
                 .toList();
     }
