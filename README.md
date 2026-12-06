@@ -14,7 +14,7 @@ Dayon lets people register for an event, get a ticket with a QR code, and be che
 |---|---|
 | **Level 1** (core) | **Complete.** All 12 acceptance checks pass. |
 | **Level 2** (intermediate) | **Complete.** All 10 acceptance checks pass. |
-| **Level 3** (advanced) | **Complete.** All 6 items built (items 12 to 17), all 7 acceptance checks pass. See the note on rate limiting under [Known limitations](#known-limitations). |
+| **Level 3** (advanced) | **Complete.** All 6 items built (items 12 to 17), all 7 acceptance checks pass.|
 
 ## Try it
 
@@ -292,8 +292,6 @@ Run on the live link, https://dayon-theta.vercel.app, on a phone-sized screen an
 | 7 | The deployed link works on a phone over HTTPS, including the camera | ✅ Pass |
 
 ## Known limitations
-
-- **Rate limiting is not switched on yet.** `RateLimitFilter` is written, but it is not added to the Spring Security filter chain in `SecurityConfig`, so the limits above are not enforced at the moment. Adding `.addFilterAfter(new RateLimitFilter(), TokenAuthFilter.class)` to the security configuration turns it on. Once it is added, delete this note.
 - The rate limiter keeps its counters in memory, so limits reset when the API restarts or sleeps, and they are not shared between multiple instances.
 - The free API instance sleeps when idle (see the note at the top).
 - There is no screen for managing staff accounts. The two demo accounts come from the seed data.
